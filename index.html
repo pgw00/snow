@@ -55,6 +55,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <button class="pill" id="sound" aria-label="소리 켜고 끄기"></button>
   <button class="pill" id="meBtn" aria-label="내 눈사람 꾸미기"><span></span></button>
   <button class="pill" id="exit">나가기</button>
+  <button class="pill" id="lightT" aria-label="트리 점등식 안내">점등식 12시</button>
 </div>
 <div id="toast" role="status"></div>
 
@@ -93,6 +94,21 @@ body.calm #top,body.calm #bar,body.calm #tags,body.calm #stick,body.calm #near{v
   <h2 id="invT"></h2><p id="invP" style="margin:8px 0 12px"></p>
   <div style="display:flex;gap:8px"><input type="text" id="invCode" readonly aria-label="방 코드"><button class="go" id="invCopy">복사</button></div>
 </section>
+<style>
+#fab{position:fixed;right:14px;bottom:calc(106px + var(--sb));width:58px;height:58px;border-radius:50%;background:var(--snow);display:grid;place-items:center;box-shadow:0 4px 0 #1b1c4555;color:var(--berry)}
+#fab svg{width:30px;height:30px}
+#emoG{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#emoG button{font-size:34px;line-height:1;min-height:62px;border-radius:16px;background:#ece6f8}
+#emoG button:active{transform:scale(.92)}
+.tag em{font-style:normal;font-size:46px;line-height:1;padding:8px 10px;border-radius:24px;background:#fff;box-shadow:0 3px 0 #2c245033;animation:pop .35s cubic-bezier(.3,1.7,.5,1)}
+@keyframes pop{from{transform:scale(.2)}}
+#show{position:fixed;left:0;right:0;top:24%;text-align:center;font:clamp(38px,11vw,84px)/1.1 Jua,sans-serif;color:#fff;pointer-events:none;text-shadow:0 5px 0 #2c2450,0 0 24px #2c2450}
+#show.big{font-size:clamp(110px,34vw,210px)}
+body.calm #fab{visibility:hidden}
+</style>
+<button id="fab" hidden aria-label="이모티콘 보내기"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M13 14.500c-2-1.300-3-2.300-3-3.500a1.500 1.500 0 0 1 3-.5 1.500 1.500 0 0 1 3 .5c0 1.200-1 2.200-3 3.500z"/></svg></button>
+<section class="sheet" id="emo" hidden aria-label="이모티콘"><div id="emoG"></div></section>
+<div id="show" hidden role="status"></div>
 <nav id="bar" hidden aria-label="놀이 메뉴"></nav>
 
 <style>
@@ -126,7 +142,7 @@ body.calm #top,body.calm #bar,body.calm #tags,body.calm #stick,body.calm #near{v
   <span class="f">어디로 갈까요?</span><div class="ch" id="where"></div>
   <div id="codeRow" style="display:flex;gap:8px;margin-top:8px" hidden><input type="text" id="code" maxlength="12" placeholder="방 코드 (영문, 숫자)" aria-label="방 코드"><button type="button" class="sub" id="newCode">새 방</button></div>
   <button class="go" id="enter">마을로 들어가기</button>
-  <p id="keys">이동 WASD·방향키 / 시점 드래그 / 점프 Space / 눈덩이 F / 채팅 Enter</p>
+  <p id="keys">이동 WASD·방향키 / 시점 드래그 / 점프 Space / 눈덩이 F / 이모티콘 Q / 채팅 Enter</p>
 </form>
 <div id="shot" hidden><img alt="방금 찍은 마을 사진"><p id="shotMsg"></p><div style="display:flex;gap:8px"><button class="go" id="save">사진 저장</button><button class="sub" id="closeShot">닫기</button></div></div>
 <div id="cd" hidden></div>
@@ -233,7 +249,7 @@ t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(14,14);t.anisotropy=4;add(g,new T.
 
 // 큰 트리
 const TREE_H=18,treeR=y=>7*Math.pow(clamp(1-(y-1.6)/TREE_H,0,1),.88);
-const twinkles=[];
+const twinkles=[],twPts=[];
 {const tr=new T.Group();scene.add(tr);
 add(new T.CylinderGeometry(1,1.3,3,10),mat(0x5b3a2e),0,1.5,0,tr);
 add(new T.ConeGeometry(6,TREE_H-1,16),mat(0x163a34),0,TREE_H/2+1.2,0,tr);
@@ -251,7 +267,7 @@ const o=add(k===1?star:k===3?box:k===5?bell:ball,mat(k===1||k===5?0xffcc66:co,{r
 if(k===1)glow(0xffb04d,2.2,Math.cos(a)*(r+.2),y,Math.sin(a)*(r+.2),.55,tr)}
 const topS=add(starS(1.5,.68),new T.MeshBasicMaterial({color:0xfff0b0}),0,TREE_H+2,0,tr,false);tr.userData.top=topS;glow(0xffc766,11,0,TREE_H+2,0,.9,tr);glow(0xffb05e,24,0,9,0,.1,tr);
 for(let s=0;s<3;s++){const p=[];for(let i=0;i<190;i++){const t=i/190,y=2+t*(TREE_H-1.4),a=t*PI*13+s*PI*2/3+sr(-.06,.06),r=treeR(y)+.5;p.push(Math.cos(a)*r,y+sr(-.12,.12),Math.sin(a)*r)}
-const m=new T.PointsMaterial({map:glowT,color:[0xffd98a,0xffbf70,0xfff2cf][s],size:.95,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false});tr.add(new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(p,3)),m));twinkles.push(m)}
+const m=new T.PointsMaterial({map:glowT,color:[0xffd98a,0xffbf70,0xfff2cf][s],size:.95,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false});const tp=new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(p,3)),m);tr.add(tp);twPts.push(tp);twinkles.push(m)}
 // 트리 둘레 눈 벤치
 const wall=add(new T.CylinderGeometry(8.5,8.7,.8,48,1,true),mat(0x6e4638),0,.4,0,tr);wall.material.side=T.DoubleSide;
 const rim=add(new T.TorusGeometry(8.5,.5,10,60),mat(0xf6f5ff),0,.85,0,tr);rim.rotation.x=PI/2;rim.scale.z=.6;
@@ -344,7 +360,7 @@ if(l[3]===1){[-1,1].forEach(k=>hd(new T.TorusGeometry(.115,.022,6,20),coal,k*.16
 if(l[3]===2)[-1,1].forEach(k=>{const o=hd(new T.SphereGeometry(.1,10,8),twig,k*.1,-.13,.43);o.scale.set(1.3,.45,.5);o.rotation.z=k*.3});
 if(l[3]===3){const o=add(new T.CylinderGeometry(.13,.13,.05,5),mat(0xffc95c,{emissive:0xff9a2e,emissiveIntensity:.5}),-.24,.74,.53,deco);o.rotation.x=PI/2}
 if(l[3]===4){for(let i=0;i<5;i++){const q=i*PI*.4;hd(new T.SphereGeometry(.07,8,6),mat(0xff9fc0),-.34+Math.cos(q)*.09,.3+Math.sin(q)*.09,.2)}hd(new T.SphereGeometry(.06,8,6),mat(0xffd75c),-.34,.3,.24)}};
-const el=document.createElement('div');el.className='tag';a.bub=document.createElement('p');a.bub.hidden=true;a.lab=document.createElement('b');el.append(a.bub,a.lab);$('tags').append(el);a.el=el;
+const el=document.createElement('div');el.className='tag';a.bub=document.createElement('p');a.bub.hidden=true;a.lab=document.createElement('b');a.emo=document.createElement('em');a.emo.hidden=true;el.append(a.emo,a.bub,a.lab);$('tags').append(el);a.el=el;
 a.free=()=>{scene.remove(root);el.remove()};return a}
 const DUR={wave:2.2,dance:9,bow:1.7,sit:1e9,jump:.65,five:1.5,cheer:3.2};
 function pose(a,dt,t,moving){a.at+=dt;let y=0,tz=0,tx=0,sq=1,ry=0,L=-1.05,R=1.05,hx=0;const k=a.act,s=a.at;if(k&&s>DUR[k])a.act=null;
@@ -403,13 +419,13 @@ dropAll();try{location.hash=roomSel?'#room-'+roomSel:'#plaza'}catch{}
 $('roomName').textContent=roomSel?'친구 방 '+roomSel:'광장';if(ok){net.set(pub());net.onchange()}hud()}
 $('door').onsubmit=async e=>{e.preventDefault();wake();prof.n=cleanName($('nick').value)||freshProfile().n;const code=friend?$('code').value:'';if(friend&&!code){$('code').focus();return toast('방 코드를 적어 주세요.')}
 $('enter').disabled=true;await Promise.race([acctReady,new Promise(r=>setTimeout(r,1500))]);$('enter').disabled=false;enter(code)};
-function enter(code){store.set('snow.p.'+acct,prof);applyMe();doorOpen=false;$('door').hidden=true;$('top').hidden=$('bar').hidden=$('stick').hidden=false;canvas.focus({preventScroll:true});
+function enter(code){store.set('snow.p.'+acct,prof);applyMe();doorOpen=false;$('door').hidden=true;$('top').hidden=$('bar').hidden=$('stick').hidden=$('fab').hidden=false;canvas.focus({preventScroll:true});
 const first=!inGame;inGame=true;if(first){tDist=9;tPitch=.36}
 if(first||code!==roomSel)go(code);else net.set(pub());if(first)toast('선물 6개가 마을 곳곳에 숨어 있어요')}
 $('meBtn').onclick=()=>{open(null);doorOpen=true;$('door').hidden=false;$('doorT').textContent='내 눈사람';$('enter').textContent='이대로 놀기';friend=!!roomSel;if(roomSel)$('code').value=roomSel;me.r=yaw;drawDoor()};
 
 $('exit').onclick=()=>{open(null);inGame=false;doorOpen=true;target=null;me.act=null;keys.clear();net.leave();dropAll();msgs=[];net.state={};roomSel='';try{location.hash='#plaza'}catch{}
-$('top').hidden=$('bar').hidden=$('stick').hidden=true;$('door').hidden=false;$('doorT').textContent='눈송이 마을';$('enter').textContent='마을로 들어가기';me.x=spawn;me.z=18;me.vx=me.vz=0;drawDoor();toast('마을에서 나왔어요')};
+$('top').hidden=$('bar').hidden=$('stick').hidden=$('fab').hidden=true;$('door').hidden=false;$('doorT').textContent='눈송이 마을';$('enter').textContent='마을로 들어가기';me.x=spawn;me.z=18;me.vx=me.vz=0;drawDoor();toast('마을에서 나왔어요')};
 
 /* ---------- 다른 사람 ---------- */
 const others=new Map();let firstSync=0;
@@ -426,7 +442,7 @@ a.tx=x;a.tz=z;a.tr=r;a.tm=!!s.p[3];a.name=cleanName(s.n)||'눈사람';a.lab.text
 const ms=Array.isArray(s.m)?s.m:[],act=Array.isArray(s.a)?s.a:[0],b=Array.isArray(s.b)?s.b:[0];
 if(a.fresh){a.fresh=false;a.sm=Math.max(0,...ms.map(m=>+m?.[0]||0));a.sa=+act[0]||0;a.sb=+b[0]||0;if(act[1]==='sit'||act[1]==='dance')if(!a.tm){a.act=act[1];a.at=0}if(!quiet){sys(a.name+'님이 놀러 왔어요');toast(a.name+'님이 놀러 왔어요');tone(1046,.08)}}
 for(const m of ms)if(Array.isArray(m)&&+m[0]>a.sm){a.sm=+m[0];say(a,a.name,String(m[1]??'').slice(0,80));tone(880,.06,.4);if(panel!=='chat')unread(1)}
-if(+act[0]>a.sa){a.sa=+act[0];if(Object.hasOwn(DUR,act[1])){a.act=act[1];a.at=0;if(act[1]==='five'){const o=act[2]===net.id?me:others.get(act[2]);if(o){o.act='five';o.at=0;hearts(a,o);if(o===me)toast(a.name+'님과 하이파이브!')}}}}
+if(+act[0]>a.sa){a.sa=+act[0];if(act[1]==='emo')emote(a,act[2]|0);else if(Object.hasOwn(DUR,act[1])){a.act=act[1];a.at=0;if(act[1]==='five'){const o=act[2]===net.id?me:others.get(act[2]);if(o){o.act='five';o.at=0;hearts(a,o);if(o===me)toast(a.name+'님과 하이파이브!')}}}}
 if(+b[0]>a.sb){a.sb=+b[0];const v=b.slice(1,7).map(n=>num(n,-45,45));if(v.length===6&&!v.includes(null))launch(v,a)}}
 hud()};
 function hud(){const n=others.size+1;$('count').textContent=net.ok?n+'명 접속 중':net.dead?'혼자 둘러보는 중':'연결 중';$('dot').className='dot'+(net.ok?' on':'');if(panel==='who')drawWho()}
@@ -445,13 +461,18 @@ let lastThrow=0;function throwAt(p){const now=performance.now();if(now-lastThrow
 if(p){dx=p.x-me.x;dz=p.z-me.z;me.r=Math.atan2(dx,dz)}else{dx=Math.sin(me.r)*9;dz=Math.cos(me.r)*9}
 const d=clamp(Math.hypot(dx,dz),2,24),t=.35+d*.035,h=p?.h??.9,n=Math.hypot(dx,dz)||1,v=[me.x+Math.sin(me.r)*.5,1.35,me.z+Math.cos(me.r)*.5,dx/n*d/t,(h-1.35+.5*14*t*t)/t,dz/n*d/t].map(q=>+q.toFixed(2));
 launch(v,me);net.set({b:[++seq,...v]})}
+const EMO=['❤️','😂','😮','😭','👍','🎉','🥶','🎄'];let lastEmo=0;
+function emote(a,i){if(!EMO[i])return;a.emo.hidden=true;void a.emo.offsetWidth;a.emo.textContent=EMO[i];a.emo.hidden=false;clearTimeout(a.et);a.et=setTimeout(()=>a.emo.hidden=true,2800);if(i===0)burst(a.x,2.3,a.z,5,0xff6f93,true);tone(a===me?988:880,.05,.3)}
+$('emoG').innerHTML=EMO.map((e,i)=>`<button data-i="${i}" aria-label="이모티콘 ${e}">${e}</button>`).join('');
+$('emoG').onclick=e=>{const b=e.target.closest('button'),n=performance.now();if(!b||n-lastEmo<250||!inGame||doorOpen)return;lastEmo=n;emote(me,+b.dataset.i);net.set({a:[++seq,'emo',+b.dataset.i]})};
+$('fab').onclick=()=>open('emo');
 let near=null;const five=()=>{if(!near)return;const o=near;me.r=Math.atan2(o.x-me.x,o.z-me.z);act('five',o.id);o.act='five';o.at=0;hearts(me,o);tone(784,.1)};
 $('near').onclick=five;
 
 /* ---------- 메뉴 ---------- */
 $('bar').innerHTML=[['walk','이동하기','walk'],['play','놀기','play'],['ball','눈덩이','ball'],['chat','메시지','chat'],['cam','사진 찍기','cam']].map(([k,n,i])=>`<button data-k="${k}">${svg(i)}<span>${n}</span></button>`).join('');
 let nUnread=0;const unread=n=>{nUnread=n?nUnread+n:0;$('bar').querySelector('[data-k=chat] span').textContent=nUnread?`메시지 ${Math.min(99,nUnread)}`:'메시지'};
-function open(p){panel=p===panel?null:p;['play','chat','who','invite'].forEach(i=>$(i).hidden=panel!==i);$('bar').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===(panel==='play'||panel==='chat'?panel:mode)));if(panel==='chat'){unread(0);$('log').scrollTop=1e9;if(matchMedia('(pointer:fine)').matches)$('say').focus()}if(panel==='who')drawWho()}
+function open(p){panel=p===panel?null:p;['play','chat','who','invite','emo'].forEach(i=>$(i).hidden=panel!==i);$('bar').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===(panel==='play'||panel==='chat'?panel:mode)));if(panel==='chat'){unread(0);$('log').scrollTop=1e9;if(matchMedia('(pointer:fine)').matches)$('say').focus()}if(panel==='who')drawWho()}
 open(null);
 $('bar').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;if(k==='walk'||k==='ball'){mode=k;open(null);toast(k==='walk'?'눈밭을 누르면 그곳으로 걸어가요':'던지고 싶은 곳을 눌러 보세요')}else if(k==='cam'){open(null);photo()}else open(k)};
 $('people').onclick=()=>open('who');
@@ -474,7 +495,7 @@ $('closeShot').onclick=()=>$('shot').hidden=true;
 const keys=new Set(),typing=()=>/INPUT/.test(document.activeElement?.tagName),MOVE={KeyW:1,KeyA:1,KeyS:1,KeyD:1,ArrowUp:1,ArrowDown:1,ArrowLeft:1,ArrowRight:1};
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(calm)return uncalm();$('shot').hidden=true;if(inGame&&doorOpen){doorOpen=false;$('door').hidden=true;prof=store.get('snow.p.'+acct)||prof;applyMe()}if(panel)open(null);canvas.focus();return}
 if(typing()||e.isComposing||!inGame||doorOpen||e.ctrlKey||e.metaKey||e.altKey)return;if(calm)return uncalm();if(MOVE[e.code]){keys.add(e.code);e.preventDefault()}if(e.repeat)return;
-const on=document.activeElement?.tagName==='BUTTON';if(e.code==='Space'&&!on){e.preventDefault();act('jump')}if(e.key==='Enter'&&!on){e.preventDefault();if(panel!=='chat')open('chat');$('say').focus()}if(e.code==='KeyF')throwAt();if(e.code==='KeyE')five();if(/^Digit[1-5]$/.test(e.code))act(['wave','dance','bow','sit','calm'][e.code[5]-1])});
+const on=document.activeElement?.tagName==='BUTTON';if(e.code==='Space'&&!on){e.preventDefault();act('jump')}if(e.key==='Enter'&&!on){e.preventDefault();if(panel!=='chat')open('chat');$('say').focus()}if(e.code==='KeyF')throwAt();if(e.code==='KeyE')five();if(e.code==='KeyQ')open('emo');if(/^Digit[1-5]$/.test(e.code))act(['wave','dance','bow','sit','calm'][e.code[5]-1])});
 addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
 const uncalm=()=>{calm=false;document.body.classList.remove('calm');tPitch=.36};
 const ptr=new Map();let moved=0,pinch=0;
@@ -491,6 +512,29 @@ const ping=add(new T.RingGeometry(.5,.65,28),new T.MeshBasicMaterial({color:0xff
 const stick={x:0,y:0},st=$('stick'),knob=st.firstElementChild;
 st.onpointerdown=st.onpointermove=e=>{if(e.type==='pointerdown')st.setPointerCapture(e.pointerId);else if(!st.hasPointerCapture(e.pointerId))return;const b=st.getBoundingClientRect();let x=(e.clientX-b.left-b.width/2)/44,y=(e.clientY-b.top-b.height/2)/44;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}stick.x=x;stick.y=y;knob.style.transform=`translate(${x*36}px,${y*36}px)`};
 st.onpointerup=st.onpointercancel=()=>{stick.x=stick.y=0;knob.style.transform=''};
+
+/* ---------- 트리 점등식: 한국 시간 낮 12시와 밤 12시, 모두 같은 순간에 ---------- */
+const HALF=432e5,sprites=scene.userData.tree.children.filter(o=>o.isSprite).map(o=>({o,k:o.material.opacity})),starM=scene.userData.tree.userData.top.material;
+const FN=1100,fwP=new Float32Array(FN*3).fill(-999),fwC=new Float32Array(FN*3),fwV=new Float32Array(FN*3),fwL=new Float32Array(FN),fwB=new Float32Array(FN*3);let fwi=0,fwNext=0,cerOn=false,lookUp=0,lit=1,rise=1,lastTick=-1,lastShow='',wasLeft=1e9;
+const fwG=new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(fwP,3)).setAttribute('color',new T.BufferAttribute(fwC,3));
+const fw=new T.Points(fwG,new T.PointsMaterial({map:glowT,size:1.5,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}));fw.frustumCulled=false;fw.visible=false;scene.add(fw);
+function firework(){const a=yaw+PI+rnd(-.75,.75),R=rnd(8,24),x=Math.sin(a)*R,y=rnd(17,27),z=Math.cos(a)*R,c=[[1,.35,.45],[1,.75,.3],[.45,.75,1],[.75,.5,1],[1,1,.85],[.4,1,.7]][rnd(6)|0],sp=rnd(5,8);
+for(let i=0;i<80;i++){const j=fwi*3,u=rnd(-1,1),q=rnd(PI*2),w=Math.sqrt(1-u*u),v=sp*rnd(.85,1.05);fwP.set([x,y,z],j);fwV.set([Math.cos(q)*w*v,u*v,Math.sin(q)*w*v],j);fwB.set(c,j);fwL[fwi]=rnd(1.3,2);fwi=(fwi+1)%FN}puff(.35)}
+const show=(s,big)=>{const k=s+big;if(k===lastShow)return;lastShow=k;$('show').hidden=!s;$('show').textContent=s;$('show').className=big?'big':''};
+$('lightT').onclick=()=>toast('트리 점등식은 매일 낮 12시와 밤 12시예요');
+function ceremony(dt){const now=(Date.now()+324e5)%HALF,left=HALF-now,ls=Math.ceil(left/1e3);
+if(ls!==lastTick){lastTick=ls;const noon=(Date.now()+324e5)%864e5<HALF;$('lightT').textContent=left<6e5?`점등식 ${ls/60|0}:${String(ls%60).padStart(2,'0')}`:noon?'점등식 낮 12시':'점등식 밤 12시';
+if(inGame){if(ls===60)toast('1분 뒤 트리 점등식이 시작돼요. 트리 앞으로 모이세요!');if(ls<=10)tone(ls===1?880:587,.12,.35)}}
+// 1분 전부터 불을 끄고, 정각에 아래에서 위로 켠다
+const dark=left<6e4;lit+=((dark?.03:1)-lit)*(1-Math.exp(-dt*(dark?1.6:2.5)));rise=dark||now>4500?1:clamp(now/4200,0,1);
+if(wasLeft<2e3&&left>HALF-5e3&&inGame){[0,4,7,12,16,19,24].forEach((n,i)=>setTimeout(()=>tone(523.25*2**(n/12),.16,2.4),i*260))}wasLeft=left;
+show(!inGame||doorOpen||calm?'':left<=1e4?String(ls):now<6500&&now>300?'트리가 켜졌어요!':'',left<=1e4);
+sprites.forEach(({o,k})=>o.material.opacity=k*(o.position.y<2+rise*19?lit:.03));twPts.forEach(p=>p.geometry.setDrawRange(0,Math.ceil(190*rise)));starM.color.setScalar(rise<1?.12:.12+.88*lit);
+// 정각 전후로 카메라가 트리와 하늘을 본다. 직접 시점을 돌리면 건드리지 않는다
+const on=inGame&&!doorOpen&&!calmMotion&&(left<1e4||now<24e3);if(on&&!cerOn){cerOn=true;tDist=15;tPitch=.1}if(!on&&cerOn){cerOn=false;tDist=9;tPitch=.36}
+lookUp+=((on?4.8:0)-lookUp)*(1-Math.exp(-dt*1.6));if(on&&!ptr.size&&!me.mv&&(left<1e4||now<5e3)){let d=Math.atan2(me.x,me.z)-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));yaw+=d*(1-Math.exp(-dt*1.8))}
+if(now>3500&&now<4e4&&!calmMotion){fwNext-=dt;if(fwNext<=0){firework();fwNext=rnd(.3,.85)}}
+fw.visible=now<45e3;if(fw.visible){for(let i=0;i<FN;i++){if(fwL[i]<=0)continue;const j=i*3;fwL[i]-=dt;const g=Math.exp(-dt*1.1);fwV[j]*=g;fwV[j+1]=fwV[j+1]*g-dt*2.2;fwV[j+2]*=g;for(let k=0;k<3;k++){fwP[j+k]+=fwV[j+k]*dt;fwC[j+k]=fwB[j+k]*clamp(fwL[i],0,1)}if(fwL[i]<=0)fwP[j+1]=-999}fwG.attributes.position.needsUpdate=fwG.attributes.color.needsUpdate=true}}
 
 /* ---------- 매 프레임 ---------- */
 const fit=()=>{renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};addEventListener('resize',fit);fit();
@@ -523,13 +567,14 @@ function frame(dt,t){
   for(let i=bits.length;i--;){const b=bits[i];b.t-=dt;b.v.y-=(b.h?1:9)*dt;b.m.position.addScaledVector(b.v,dt*(b.h?.6:1));if(b.h)b.m.quaternion.copy(cam.quaternion);b.m.scale.setScalar(clamp(b.t*2,0,1));if(b.t<=0){scene.remove(b.m);b.m.material.dispose();bits.splice(i,1)}}
   for(const p of pads){p.hot=Math.max(0,p.hot-dt*1.6);p.m.position.y=.1-p.hot*.08;p.m.material[1].emissiveIntensity=.3+p.hot*.9}
   for(const g of gifts){if(g.got)continue;g.g.rotation.y=t;g.g.position.y=.6+Math.sin(t*2+g.x)*.1;if(inGame&&Math.hypot(g.x-me.x,g.z-me.z)<1.2){g.got=true;g.g.visible=false;nGift++;burst(g.x,1,g.z,14,0xffd27a);[0,4,7].forEach((n,i)=>setTimeout(()=>tone(660*2**(n/12),.12,.7),i*110));$('gifts').textContent=`선물 ${nGift}/6`;toast(nGift===6?'선물을 모두 찾았어요! 축하해요':`선물을 찾았어요 (${nGift}/6)`)}}
+  ceremony(dt);
   // 트리: 근처에서 함께 춤추는 사람이 많을수록 환해진다
-  party+=((dancers?Math.min(1,.35+dancers*.22):0)-party)*(1-Math.exp(-dt*2));twinkles.forEach((m,i)=>{m.opacity=calmMotion?.85:.72+.28*Math.sin(t*(1.6+party*6)+i*2.1);m.size=.95+party*.75;m.color.setHSL(party>.05?(t*.15+i/3)%1:.11,party>.05?.95:1,party>.05?.72:.78)});
-  warm.intensity=1.1+party*1+Math.sin(t*1.7)*.06;scene.userData.tree.userData.top.rotation.y=t*.6;
+  party+=((dancers?Math.min(1,.35+dancers*.22):0)-party)*(1-Math.exp(-dt*2));twinkles.forEach((m,i)=>{m.opacity=lit*(calmMotion?.85:.72+.28*Math.sin(t*(1.6+party*6)+i*2.1));m.size=.95+party*.75;m.color.setHSL(party>.05?(t*.15+i/3)%1:.11,party>.05?.95:1,party>.05?.72:.78)});
+  warm.intensity=(1.1+party+Math.sin(t*1.7)*.06)*(.1+.9*lit*rise);warm2.intensity=.9*(.1+.9*lit*rise);scene.userData.tree.userData.top.rotation.y=t*.6;
   flames.forEach((m,i)=>{if(i<3)m.scale.set(1+Math.sin(t*9+i)*.1,1+Math.sin(t*12+i*2)*.16,1);else m.material.opacity=.7+Math.sin(t*11)*.08});
   if(ping.material.opacity>0){ping.material.opacity-=dt*1.4;ping.scale.addScalar(dt*1.2)}
   // 카메라
-  if(calm){yaw+=dt*.07;tPitch=.2}const ck=1-Math.exp(-dt*7);dist+=((doorOpen?5.4:calm?15:tDist)-dist)*ck;pitch+=((doorOpen?.14:tPitch)-pitch)*ck;look.x+=(me.x-look.x)*ck;look.z+=(me.z-look.z)*ck;look.y=1.25;
+  if(calm){yaw+=dt*.07;tPitch=.2}const ck=1-Math.exp(-dt*7);dist+=((doorOpen?5.4:calm?15:tDist)-dist)*ck;pitch+=((doorOpen?.14:tPitch)-pitch)*ck;look.x+=(me.x-look.x)*ck;look.z+=(me.z-look.z)*ck;look.y=1.25+lookUp;
   V.set(look.x+Math.sin(yaw)*Math.cos(pitch)*dist,look.y+Math.sin(pitch)*dist,look.z+Math.cos(yaw)*Math.cos(pitch)*dist);
   let cr=Math.hypot(V.x,V.z);const mn=V.y<TREE_H+2?treeR(Math.max(1.6,V.y))+2.2:0;if(cr<mn){V.x*=mn/(cr||1);V.z*=mn/(cr||1);V.y+=(mn-cr)*.35}cr=Math.hypot(V.x,V.z);if(cr>37){V.x*=37/cr;V.z*=37/cr}V.y=Math.max(V.y,ground(V.x,V.z)+.5);cam.position.copy(V);cam.lookAt(look);
   off+=((doorOpen?1:0)-off)*ck;const W=innerWidth,H=innerHeight;if(off>.002){const nar=W<=720;cam.setViewOffset(W,H,nar?0:-Math.min(W*.2,212)*off,nar?H*.25*off:0,W,H)}else if(cam.view?.enabled)cam.clearViewOffset();
