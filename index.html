@@ -534,6 +534,7 @@ sprites.forEach(({o,k})=>o.material.opacity=k*(o.position.y<2+rise*19?lit:.03));
 const on=inGame&&!doorOpen&&!calmMotion&&(left<1e4||now<24e3);if(on&&!cerOn){cerOn=true;tDist=15;tPitch=.1}if(!on&&cerOn){cerOn=false;tDist=9;tPitch=.36}
 lookUp+=((on?4.8:0)-lookUp)*(1-Math.exp(-dt*1.6));if(on&&!ptr.size&&!me.mv&&(left<1e4||now<5e3)){let d=Math.atan2(me.x,me.z)-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));yaw+=d*(1-Math.exp(-dt*1.8))}
 if(now>3500&&now<4e4&&!calmMotion){fwNext-=dt;if(fwNext<=0){firework();fwNext=rnd(.3,.85)}}
+renderer.toneMappingExposure=.42+.58*lit*(.35+.65*rise);
 fw.visible=now<45e3;if(fw.visible){for(let i=0;i<FN;i++){if(fwL[i]<=0)continue;const j=i*3;fwL[i]-=dt;const g=Math.exp(-dt*1.1);fwV[j]*=g;fwV[j+1]=fwV[j+1]*g-dt*2.2;fwV[j+2]*=g;for(let k=0;k<3;k++){fwP[j+k]+=fwV[j+k]*dt;fwC[j+k]=fwB[j+k]*clamp(fwL[i],0,1)}if(fwL[i]<=0)fwP[j+1]=-999}fwG.attributes.position.needsUpdate=fwG.attributes.color.needsUpdate=true}}
 
 /* ---------- 매 프레임 ---------- */
