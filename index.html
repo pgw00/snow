@@ -118,12 +118,15 @@ body.calm #fab{visibility:hidden}
 #oxR{list-style:none;margin:8px 0 0;padding:0}#oxR li{display:flex;justify-content:space-between;gap:12px;padding:5px 8px;border-top:1px solid var(--line)}#oxR:empty{display:none}
 #quiz div{display:flex;gap:8px;justify-content:center;margin-top:8px}
 #oxC{font-size:14px;color:var(--soft);padding:0 14px}
+#oxR .in{justify-content:center;font-weight:500;overflow-wrap:anywhere}#oxW{margin:6px 0 0;font-size:14px;color:var(--soft)}#oxW:empty{display:none}#quiz div{flex-wrap:wrap}
+#oxset p{margin:6px 0 12px;font-size:15px}#oxset .go{width:100%}#oxI{font-weight:700}
 #oxBar{position:absolute;left:0;bottom:0;height:7px;background:var(--berry)}
 body.quizon #toast{top:auto;bottom:calc(172px + var(--sb))}body.quizon #show{top:46%}
 #play .wide{grid-column:1/-1;background:var(--berry);color:#fff}#play .wide:hover{background:#c22a4b}#play .wide small{color:#fff}
 @media(max-width:720px){#quiz{top:calc(140px + var(--st));padding:10px 14px 14px}}
 </style>
-<section id="quiz" hidden aria-live="polite" aria-label="OX 퀴즈"><p id="oxS"></p><p id="oxQ"></p><p id="oxA"></p><ol id="oxR"></ol><div><button class="go" id="oxJ">참가하기</button><button id="oxC">닫기</button></div><i id="oxBar"></i></section>
+<section class="sheet" id="oxset" hidden aria-label="OX 퀴즈방 만들기"><h2>OX 퀴즈방 만들기</h2><p>문제 유형을 골라 주세요. 하나에 10문제씩, 3개까지 고를 수 있어요.</p><div class="ch" id="oxT"></div><p id="oxI"></p><button class="go" id="oxMake">방 만들고 초대하기</button></section>
+<section id="quiz" hidden aria-live="polite" aria-label="OX 퀴즈"><p id="oxS"></p><p id="oxQ"></p><p id="oxA"></p><ol id="oxR"></ol><p id="oxW"></p><div><button class="go" id="oxJ">참가하기</button><button class="go" id="oxG" hidden>시작하기</button><button class="sub" id="oxV" hidden>초대하기</button><button id="oxC">닫기</button></div><i id="oxBar"></i></section>
 <nav id="bar" hidden aria-label="놀이 메뉴"></nav>
 
 <style>
@@ -428,7 +431,7 @@ const fromHash=()=>(location.hash.match(/^#room-([a-z0-9]{1,12})$/)||[])[1]||'';
 addEventListener('hashchange',()=>{const h=fromHash();if(h&&h!==roomSel&&inGame)go(h);else if(h&&!inGame){friend=true;$('code').value=h;drawDoor()}});
 
 let toastT;const toast=s=>{$('toast').textContent=s;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),2600)};
-const pub=()=>({n:prof.n,l:prof.l,p:[+me.x.toFixed(2),+me.z.toFixed(2),+me.r.toFixed(2),me.mv?1:0,...(ox?[[ox.id,Math.round(oxEl()),ox.score,ox.joined?1:0]]:[])]});
+const pub=()=>({n:prof.n,l:prof.l,p:[+me.x.toFixed(2),+me.z.toFixed(2),+me.r.toFixed(2),me.mv?1:0,...(ox?.joined?[0,oxWire()]:[])]});
 async function go(room){roomSel=room;hud();const ok=await netReady;if(!ok)net.dead=true;try{if(ok)await net.join(room?'room-'+room:'')}catch{toast('친구 방에 들어가지 못했어요. 광장으로 왔어요.');roomSel='';try{await net.join('')}catch{}}
 dropAll();try{location.hash=roomSel?'#room-'+roomSel:'#plaza'}catch{}
 $('roomName').textContent=roomSel?'친구 방 '+roomSel:'광장';if(ok){net.set(pub());net.onchange()}hud()}
@@ -453,12 +456,12 @@ net.onchange=()=>{if(!inGame)return;const quiet=performance.now()-firstSync<2500
 for(const[id,a]of others)if(!net.peers.has(id)||!net.peers.get(id).p){sys(a.name+'님이 나갔어요');a.free();others.delete(id)}
 for(const[id,s]of net.peers){if(!Array.isArray(s?.p))continue;const x=num(s.p[0],-40,40),z=num(s.p[1],-40,40),r=num(s.p[2],-1e4,1e4);if(x===null||z===null||r===null)continue;
 let a=others.get(id);if(!a){if(others.size>=60)continue;a=avatar();Object.assign(a,{x,z,r,id,fresh:true,sm:0,sa:0,sb:0});others.set(id,a)}
-a.tx=x;a.tz=z;a.tr=r;a.tm=!!s.p[3];a.ox=Array.isArray(s.p[4])?s.p[4]:null;a.name=cleanName(s.n)||'눈사람';a.lab.textContent=a.name;const lk=cleanLook(s.l);a.look(lk);
-if(a.ox)oxHear(a.ox,a.name);
+a.tx=x;a.tz=z;a.tr=r;a.tm=!!s.p[3];a.ox=Array.isArray(s.p[5])?s.p[5]:null;a.name=cleanName(s.n)||'눈사람';a.lab.textContent=a.name;const lk=cleanLook(s.l);a.look(lk);
+if(a.ox)oxHear(a.ox,a);
 const ms=Array.isArray(s.m)?s.m:[],act=Array.isArray(s.a)?s.a:[0],b=Array.isArray(s.b)?s.b:[0];
 if(a.fresh){a.fresh=false;a.sm=Math.max(0,...ms.map(m=>+m?.[0]||0));a.sa=+act[0]||0;a.sb=+b[0]||0;if(act[1]==='sit'||act[1]==='dance')if(!a.tm){a.act=act[1];a.at=0}if(!quiet){sys(a.name+'님이 놀러 왔어요');toast(a.name+'님이 놀러 왔어요');tone(1046,.08)}}
 for(const m of ms)if(Array.isArray(m)&&+m[0]>a.sm){a.sm=+m[0];say(a,a.name,String(m[1]??'').slice(0,80));tone(880,.06,.4);if(panel!=='chat')unread(1)}
-if(+act[0]>a.sa){a.sa=+act[0];if(act[1]==='emo')emote(a,act[2]|0);else if(Object.hasOwn(DUR,act[1])){a.act=act[1];a.at=0;if(act[1]==='five'){const o=act[2]===net.id?me:others.get(act[2]);if(o){o.act='five';o.at=0;hearts(a,o);if(o===me)toast(a.name+'님과 하이파이브!')}}}}
+if(+act[0]>a.sa){a.sa=+act[0];if(act[1]==='emo')emote(a,act[2]|0);else if(act[1]==='oxinv')oxInvited(a,act[2]);else if(Object.hasOwn(DUR,act[1])){a.act=act[1];a.at=0;if(act[1]==='five'){const o=act[2]===net.id?me:others.get(act[2]);if(o){o.act='five';o.at=0;hearts(a,o);if(o===me)toast(a.name+'님과 하이파이브!')}}}}
 if(+b[0]>a.sb){a.sb=+b[0];const v=b.slice(1,7).map(n=>num(n,-45,45));if(v.length===6&&!v.includes(null))launch(v,a)}}
 hud()};
 function hud(){const n=others.size+1;$('count').textContent=net.ok?n+'명 접속 중':net.dead?'혼자 둘러보는 중':'연결 중';$('dot').className='dot'+(net.ok?' on':'');if(panel==='who')drawWho()}
@@ -467,9 +470,9 @@ const hearts=(a,b)=>burst((a.x+b.x)/2,1.9,(a.z+b.z)/2,9,0xff6f93,true);
 
 /* ---------- 행동 ---------- */
 const ACTS=[['wave','손 흔들기','1'],['dance','춤추기','2'],['bow','인사하기','3'],['sit','앉기','4'],['jump','점프','Space'],['calm','눈멍하기','5']];
-function act(k,to){if(!inGame||doorOpen)return;if(k==='ox')return oxStart();if(k==='calm'){calm=true;document.body.classList.add('calm');open(null);toast('화면을 누르면 돌아와요');return}
+function act(k,to){if(!inGame||doorOpen)return;if(k==='ox')return oxMenu();if(k==='calm'){calm=true;document.body.classList.add('calm');open(null);toast('화면을 누르면 돌아와요');return}
 me.act=k;me.at=0;target=null;net.set({a:[++seq,k,to||'']});if(k==='jump')tone(660,.06,.25)}
-$('acts').innerHTML=ACTS.map(([k,n,s])=>`<button data-k="${k}">${n}<small>${s}</small></button>`).join('')+'<button class="wide" data-k="ox">OX 퀴즈 시작<small>마을에 있는 모두에게 알려요</small></button>';
+$('acts').innerHTML=ACTS.map(([k,n,s])=>`<button data-k="${k}">${n}<small>${s}</small></button>`).join('')+'<button class="wide" data-k="ox">OX 퀴즈<small>유형을 고르고 친구를 초대해요</small></button>';
 $('acts').onclick=e=>{const b=e.target.closest('button');if(b)act(b.dataset.k)};
 const balls=[],ballG=new T.SphereGeometry(.17,10,8);
 function launch(v,by){if(balls.length>80)return;const m=add(ballG,snowM,v[0],v[1],v[2]);balls.push({m,v:new T.Vector3(v[3],v[4],v[5]),by,t:0});puff(.1);by.arms[0].rotation.z=2.8}
@@ -488,7 +491,7 @@ $('near').onclick=five;
 /* ---------- 메뉴 ---------- */
 $('bar').innerHTML=[['walk','이동하기','walk'],['play','놀기','play'],['ball','눈덩이','ball'],['chat','메시지','chat'],['cam','사진 찍기','cam']].map(([k,n,i])=>`<button data-k="${k}">${svg(i)}<span>${n}</span></button>`).join('');
 let nUnread=0;const unread=n=>{nUnread=n?nUnread+n:0;$('bar').querySelector('[data-k=chat] span').textContent=nUnread?`메시지 ${Math.min(99,nUnread)}`:'메시지'};
-function open(p){panel=p===panel?null:p;['play','chat','who','invite','emo'].forEach(i=>$(i).hidden=panel!==i);$('bar').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===(panel==='play'||panel==='chat'?panel:mode)));if(panel==='chat'){unread(0);$('log').scrollTop=1e9;if(matchMedia('(pointer:fine)').matches)$('say').focus()}if(panel==='who')drawWho()}
+function open(p){panel=p===panel?null:p;['play','chat','who','invite','emo','oxset'].forEach(i=>$(i).hidden=panel!==i);$('bar').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===(panel==='play'||panel==='chat'?panel:mode)));if(panel==='chat'){unread(0);$('log').scrollTop=1e9;if(matchMedia('(pointer:fine)').matches)$('say').focus()}if(panel==='who')drawWho()}
 open(null);
 $('bar').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;if(k==='walk'||k==='ball'){mode=k;open(null);toast(k==='walk'?'눈밭을 누르면 그곳으로 걸어가요':'던지고 싶은 곳을 눌러 보세요')}else if(k==='cam'){open(null);photo()}else open(k)};
 $('people').onclick=()=>open('who');
@@ -529,89 +532,154 @@ const stick={x:0,y:0},st=$('stick'),knob=st.firstElementChild;
 st.onpointerdown=st.onpointermove=e=>{if(e.type==='pointerdown')st.setPointerCapture(e.pointerId);else if(!st.hasPointerCapture(e.pointerId))return;const b=st.getBoundingClientRect();let x=(e.clientX-b.left-b.width/2)/44,y=(e.clientY-b.top-b.height/2)/44;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}stick.x=x;stick.y=y;knob.style.transform=`translate(${x*36}px,${y*36}px)`};
 st.onpointerup=st.onpointercancel=()=>{stick.x=stick.y=0;knob.style.transform=''};
 
-/* ---------- OX 퀴즈: 시작한 사람의 번호로 문제 순서를 정해 모두 같은 문제를 푼다 ---------- */
-const OXQ=`북극곰의 피부는 검은색이다|O|털은 투명하고, 그 아래 피부는 검은색이에요
+/* ---------- OX 퀴즈: 방 만들기 → 초대와 참가 → 방장이 시작. 방 번호로 문제 순서를 정해 모두 같은 문제를 푼다 ---------- */
+const OXB=[['동물',`북극곰의 피부는 검은색이다|O|털은 투명하고, 그 아래 피부는 검은색이에요
 야생 펭귄은 북극에 산다|X|야생 펭귄은 거의 모두 남반구에 살아요
 문어의 심장은 3개다|O|아가미용 2개와 온몸용 1개예요
-눈 결정은 대개 육각형 구조다|O|물 분자가 육각형으로 이어지며 얼어요
-물은 얼면 부피가 줄어든다|X|약 9% 늘어나요. 그래서 얼음이 물에 떠요
-크리스마스섬은 실제로 있는 섬이다|O|인도양에 있는 호주 땅이에요
-토마토는 식물학적으로 열매다|O|꽃의 씨방이 자란 열매예요
-바나나가 열리는 식물은 식물학적으로 나무다|X|줄기가 단단한 나무가 아니라 커다란 풀이에요
-달은 스스로 빛을 낸다|X|햇빛을 반사해서 빛나 보여요
-태양은 별이다|O|지구에서 가장 가까운 별이에요
-우주의 진공에서도 소리가 전해진다|X|소리를 전할 공기가 없어요
 고래는 물고기다|X|새끼에게 젖을 먹이는 포유류예요
 박쥐는 새다|X|날 수 있는 포유류예요
 거미는 곤충이다|X|다리가 8개인 거미류예요
 달팽이에게도 이빨이 있다|O|혀처럼 생긴 기관에 아주 작은 이빨이 많아요
 기린은 사람보다 목뼈 개수가 많다|X|기린도 사람도 7개예요
 꿀벌은 춤으로 꽃의 위치를 알린다|O|8자 모양 춤으로 방향과 거리를 알려요
-오로라는 남극에서도 볼 수 있다|O|남쪽의 오로라는 남극광이라고 불러요
-에베레스트산은 아프리카에 있다|X|아시아의 히말라야산맥에 있어요
-호주의 크리스마스는 여름이다|O|남반구라서 계절이 우리와 반대예요
-아기는 어른보다 뼈의 개수가 많다|O|자라면서 여러 뼈가 하나로 합쳐져요
 낙타의 혹에는 물이 들어 있다|X|물이 아니라 지방이 들어 있어요
-번개는 같은 곳에 두 번 치지 않는다|X|높은 건물에는 여러 번 치기도 해요
 금붕어의 기억력은 3초다|X|몇 달 동안 기억한다는 실험도 있어요
-다이아몬드는 탄소로 이루어져 있다|O|연필심의 흑연과 같은 원소예요
 지구에서 가장 큰 동물은 코끼리다|X|대왕고래가 가장 커요
 타조는 하늘을 날 수 있다|X|대신 아주 빠르게 달려요
-코알라는 곰의 한 종류다|X|캥거루처럼 새끼를 주머니에서 키우는 동물이에요
+코알라는 곰의 한 종류다|X|새끼를 주머니에서 키우는 유대류예요
 순록은 암컷도 뿔이 난다|O|사슴 무리 가운데 드문 특징이에요
-세종대왕은 조선의 네 번째 왕이다|O|태조, 정종, 태종 다음이에요
+고양이는 단맛을 거의 느끼지 못한다|O|단맛을 느끼는 유전자가 작동하지 않아요
+해파리는 뇌가 없다|O|온몸에 퍼진 신경으로 움직여요
+상어는 포유류다|X|상어는 물고기예요`],['과학·우주',`달은 스스로 빛을 낸다|X|햇빛을 반사해서 빛나 보여요
+태양은 별이다|O|지구에서 가장 가까운 별이에요
+우주의 진공에서도 소리가 전해진다|X|소리를 전할 공기가 없어요
+다이아몬드는 탄소로 이루어져 있다|O|연필심의 흑연과 같은 원소예요
+번개는 같은 곳에 두 번 치지 않는다|X|높은 건물에는 여러 번 치기도 해요
+무지개는 해의 반대쪽에 뜬다|O|해를 등지고 서야 보여요
+낮과 밤은 지구가 스스로 돌아서 생긴다|O|하루에 한 바퀴 자전해요
+태양에서 가장 가까운 행성은 금성이다|X|수성이 가장 가까워요
+물은 얼면 부피가 줄어든다|X|약 9% 늘어나요
+아기는 어른보다 뼈의 개수가 많다|O|자라면서 여러 뼈가 하나로 합쳐져요
+토성의 고리는 주로 얼음 조각과 돌이다|O|멀리서 보면 하나의 판처럼 보여요
+소리는 빛보다 빠르다|X|그래서 번개가 먼저 보이고 천둥이 나중에 들려요
+목성은 태양계에서 가장 큰 행성이다|O|지름이 지구의 약 11배예요
+화성은 푸른 행성으로 불린다|X|흙에 녹슨 철이 많아 붉은 행성이라고 해요
+지구에서는 늘 달의 거의 같은 면만 보인다|O|달의 자전과 공전 주기가 같아요
+어른 몸의 절반 이상은 물이다|O|보통 약 60%예요
+명왕성은 지금도 행성으로 분류된다|X|2006년부터 왜소행성으로 분류해요`],['한국',`세종대왕은 조선의 네 번째 왕이다|O|태조, 정종, 태종 다음이에요
 한글날은 10월 9일이다|O|훈민정음 반포를 기념하는 날이에요
 제주도는 화산 활동으로 만들어졌다|O|한라산과 오름이 그 흔적이에요
 대한민국에서 가장 높은 산은 지리산이다|X|제주도의 한라산이 가장 높아요
-무지개는 해의 반대쪽에 뜬다|O|해를 등지고 서야 보여요
+대한민국에서 인구가 가장 많은 도시는 부산이다|X|서울이 가장 많아요
+경복궁은 조선 시대에 처음 지어졌다|O|1395년에 지어졌어요
+첨성대는 서울에 있다|X|경상북도 경주에 있어요
+이순신 장군은 고려 시대 사람이다|X|조선 시대 장군이에요
+태극기의 태극 무늬는 빨강과 파랑이다|O|위가 빨강, 아래가 파랑이에요
+광복절은 8월 15일이다|O|1945년 광복을 기념해요
+설날의 대표 음식은 송편이다|X|설날은 떡국, 송편은 추석이에요
+신라의 수도는 경주였다|O|당시 이름은 서라벌, 금성이었어요
+애국가는 모두 4절까지 있다|O|행사에서는 1절만 부를 때가 많아요
+한강은 동해로 흘러 들어간다|X|서쪽 바다로 흘러가요
+1988년 서울 올림픽은 여름 올림픽이었다|O|겨울 올림픽은 2018년 평창에서 열렸어요
+김치는 배추로만 만든다|X|깍두기, 파김치, 오이소박이도 김치예요
+윷놀이에서 가장 많이 가는 것은 윷이다|X|모가 다섯 칸으로 가장 많이 가요`],['겨울·크리스마스',`눈 결정은 대개 육각형 구조다|O|물 분자가 육각형으로 이어지며 얼어요
+크리스마스섬은 실제로 있는 섬이다|O|인도양에 있는 호주 땅이에요
+호주의 크리스마스는 여름이다|O|남반구라서 계절이 우리와 반대예요
 따뜻한 방의 눈사람에게 외투를 입히면 더 빨리 녹는다|X|외투가 바깥 열을 막아 천천히 녹아요
 소금물은 맹물보다 낮은 온도에서 언다|O|그래서 눈길에 소금을 뿌려요
-북극점 얼음 아래에는 대륙이 있다|X|땅이 아니라 바다가 있어요
+한국이 겨울일 때 지구는 태양에서 가장 멀다|X|오히려 1월 초에 가장 가까워요
+갓 쌓인 눈은 소리를 흡수한다|O|그래서 눈 온 날은 더 조용해요
+오로라는 남극에서도 볼 수 있다|O|남쪽의 오로라는 남극광이라고 불러요
 남극은 사막으로 분류된다|O|눈이나 비가 아주 적게 내려요
-태양에서 가장 가까운 행성은 금성이다|X|수성이 가장 가까워요
-낮과 밤은 지구가 스스로 돌아서 생긴다|O|하루에 한 바퀴 자전해요
-고양이는 단맛을 거의 느끼지 못한다|O|단맛을 느끼는 유전자가 작동하지 않아요
-해파리는 뇌가 없다|O|온몸에 퍼진 신경으로 움직여요
-상어는 포유류다|X|상어는 물고기예요
+북극점 얼음 아래에는 대륙이 있다|X|땅이 아니라 바다가 있어요
+크리스마스는 12월 24일이다|X|24일은 이브, 크리스마스는 25일이에요
+한국에서 동지는 일 년 중 밤이 가장 긴 날이다|O|이날 팥죽을 먹어요
+핀란드에는 산타 마을이 있다|O|로바니에미라는 도시에 있어요
+얼음은 물에 가라앉는다|X|물보다 가벼워서 떠요
+봅슬레이는 겨울 올림픽 종목이다|O|썰매를 타고 얼음길을 내려와요
+눈은 원래 파란색 얼음이다|X|투명한 얼음이 빛을 흩뜨려 하얗게 보여요`],['음식',`토마토는 식물학적으로 열매다|O|꽃의 씨방이 자란 열매예요
+바나나가 열리는 식물은 식물학적으로 나무다|X|단단한 나무가 아니라 커다란 풀이에요
+우리가 먹는 감자는 뿌리다|X|땅속에 있지만 줄기가 자란 거예요
+우리가 먹는 고구마는 뿌리다|O|양분을 모아 굵어진 뿌리예요
+초콜릿은 카카오 씨앗으로 만든다|O|씨앗을 발효하고 볶아서 만들어요
+땅콩은 땅속에서 열매를 맺는다|O|꽃이 진 뒤 땅속으로 들어가 자라요
+두부는 쌀로 만든다|X|콩으로 만들어요
+딸기 겉의 씨처럼 생긴 것은 사실 열매다|O|작은 알갱이 하나하나가 열매예요
+녹차와 홍차는 같은 식물의 잎으로 만든다|O|만드는 방법이 달라요
+치즈는 달걀로 만든다|X|우유 같은 동물의 젖으로 만들어요
+버섯은 식물이다|X|곰팡이와 가까운 균류예요
+오이는 대부분 물로 되어 있다|O|약 95%가 물이에요
+아보카도는 식물학적으로 열매다|O|가운데 큰 씨가 있어요
+파인애플은 높은 나무 위에 열린다|X|땅 가까이에서 자라요
+고추의 매운맛은 캡사이신 때문이다|O|혀가 뜨거움처럼 느끼는 성분이에요
+꿀은 벌이 꽃에서 모은 것으로 만든다|O|꽃의 단물을 모아 만들어요
+인스턴트 라면은 이탈리아에서 처음 나왔다|X|1958년 일본에서 나왔어요`],['세계·상식',`에베레스트산은 아프리카에 있다|X|아시아의 히말라야산맥에 있어요
 올림픽 오륜기의 고리는 6개다|X|이름처럼 5개예요
 체스판은 모두 64칸이다|O|가로 8칸, 세로 8칸이에요
 일반적인 피아노의 건반은 88개다|O|흰 건반 52개, 검은 건반 36개예요
-한국이 겨울일 때 지구는 태양에서 가장 멀다|X|오히려 1월 초에 가장 가까워요
-갓 쌓인 눈은 소리를 흡수한다|O|그래서 눈 온 날은 더 조용해요`.split('\n').map(l=>l.split('|'));
-const OXT={intro:9e3,ask:9e3,rev:4500,end:12e3},OXN=10,OXL=OXT.intro+OXN*(OXT.ask+OXT.rev),OXALL=OXL+OXT.end,OXZ=18,OXX=5.4;
-let ox=null;const oxDone=new Set();
+호주의 수도는 시드니다|X|캔버라예요
+캐나다의 수도는 오타와다|O|토론토로 착각하기 쉬워요
+세계에서 가장 넓은 나라는 러시아다|O|캐나다보다 훨씬 넓어요
+에펠탑은 영국에 있다|X|프랑스 파리에 있어요
+브라질에서는 주로 스페인어를 쓴다|X|포르투갈어를 써요
+자유의 여신상은 프랑스가 미국에 선물했다|O|1886년 뉴욕에 세워졌어요
+피사의 사탑은 이탈리아에 있다|O|무른 땅 때문에 기울었어요
+만리장성은 달에서 맨눈으로 잘 보인다|X|길지만 폭이 좁아 보이지 않아요
+이집트는 아프리카 대륙에 있다|O|일부 땅은 아시아에 걸쳐 있어요
+사하라 사막은 남아메리카에 있다|X|아프리카 북쪽에 있어요
+세계에서 가장 작은 나라는 바티칸이다|O|이탈리아 로마 안에 있어요
+마라톤의 거리는 42.195km다|O|1908년 런던 올림픽에서 처음 쓰였어요`]].map(([n,t])=>({n,q:t.split('\n').map(l=>l.split('|'))}));
+const OXT={intro:5e3,ask:9e3,rev:4500,end:14e3},OXPER=10,OXMAX=3,OXZ=18,OXX=5.4,OXALLM=(1<<OXB.length)-1;
+const oxCats=m=>OXB.map((b,i)=>({...b,i})).filter(b=>m>>b.i&1),oxNames=m=>oxCats(m).map(b=>b.n).join(', ');
+let ox=null,oxSel=store.get('snow.ox')||1;if(!Number.isInteger(oxSel)||oxSel<1||oxSel>OXALLM||oxCats(oxSel).length>OXMAX)oxSel=1;const oxDone=new Set();
 const oxPad=(ch,bg,x)=>{const t=tex(256,256,(c)=>{c.fillStyle='#fff';c.beginPath();c.arc(128,128,126,0,7);c.fill();c.fillStyle=bg;c.beginPath();c.arc(128,128,114,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=26;c.lineCap='round';c.beginPath();if(ch==='O')c.arc(128,128,56,0,7);else{c.moveTo(80,80);c.lineTo(176,176);c.moveTo(176,80);c.lineTo(80,176)}c.stroke()});
 const m=new T.Mesh(new T.CircleGeometry(4.6,48),new T.MeshBasicMaterial({map:t,transparent:true,opacity:.9,depthWrite:false}));m.rotation.x=-PI/2;m.position.set(x,.05,OXZ);m.visible=false;scene.add(m);return m};
 const oxO=oxPad('O','#2f7de0',-OXX),oxXm=oxPad('X','#e03a56',OXX);
 const oxSide=a=>Math.hypot(a.x+OXX,a.z-OXZ)<4.8?'O':Math.hypot(a.x-OXX,a.z-OXZ)<4.8?'X':'';
-const oxPick=id=>{let s=id%2147483646+1;const n=()=>(s=s*16807%2147483647)/2147483647,o=OXQ.map((_,i)=>i);for(let i=0;i<5;i++)n();for(let i=o.length-1;i;i--){const j=n()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}return o.slice(0,OXN).map(i=>OXQ[i])};
-const oxEl=()=>performance.now()-ox.t0,oxPub=()=>net.set({p:pub().p});
-function oxBegin(id,el,by,joined){ox={id,t0:performance.now()-el,by,joined:false,score:0,judged:-1,q:oxPick(id),hide:false,key:''};document.body.classList.add('quizon');oxO.visible=oxXm.visible=true;if(joined)oxJoin();else{tone(784,.1);tone(1046,.08)}oxTick()}
-function oxStart(){if(ox){if(!ox.joined)oxJoin();return open(null)}open(null);oxBegin((Math.random()*1e9|0)+1,0,prof.n,true)}
+const oxPick=(id,m)=>{let s=id%2147483646+1;const n=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<5;i++)n();return oxCats(m).flatMap(b=>{const o=b.q.slice();for(let i=o.length-1;i;i--){const j=n()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}return o.slice(0,OXPER).map(q=>[...q,b.n])})};
+// el이 -1이면 아직 대기실
+const oxEl=()=>ox.t0===null?-1:performance.now()-ox.t0,oxPub=()=>net.set({p:pub().p}),oxLen=()=>OXT.intro+ox.q.length*(OXT.ask+OXT.rev);
+const oxWire=()=>[ox.id,Math.round(oxEl()),ox.score,ox.host?2:1,ox.mask];
+function oxOpen(id,mask,el,by,hostId){ox={id,mask,t0:el<0?null:performance.now()-el,by,hostId,host:!hostId,joined:false,score:0,judged:-1,q:oxPick(id,mask),hide:false,key:'',seen:performance.now()};document.body.classList.add('quizon');oxO.visible=oxXm.visible=true}
+const oxSetDraw=()=>{$('oxT').replaceChildren(...OXB.map((b,i)=>{const e=document.createElement('button');e.type='button';e.textContent=b.n;e.setAttribute('aria-pressed',!!(oxSel>>i&1));e.onclick=()=>{const v=oxSel^(1<<i);if(!v)return toast('유형을 하나는 골라 주세요');if(oxCats(v).length>OXMAX)return toast(`유형은 ${OXMAX}개까지 고를 수 있어요`);oxSel=v;store.set('snow.ox',v);oxSetDraw()};return e}));const n=oxCats(oxSel).length*OXPER;$('oxI').textContent=`${n}문제 · 약 ${Math.round(n*(OXT.ask+OXT.rev)/6e4)}분`};
+function oxMenu(){if(ox){ox.hide=false;ox.key='';open(null);oxTick();return}oxSetDraw();if(panel!=='oxset')open('oxset')}
+$('oxMake').onclick=()=>{if(!inGame||ox)return open(null);oxOpen((Math.random()*1e9|0)+1,oxSel,-1,prof.n,null);oxJoin();oxInvite()};
 function oxJoin(){if(!ox||!inGame)return;ox.joined=true;ox.hide=false;ox.key='';me.x=rnd(-.6,.6);me.z=OXZ+rnd(-2,2);me.vx=me.vz=0;me.act=null;target=null;mode='walk';open(null);yaw=0;tDist=13;tPitch=.62;oxPub();oxTick()}
-function oxStop(){if(!ox)return;if(ox.joined){tDist=9;tPitch=.36}oxDone.add(ox.id);ox=null;document.body.classList.remove('quizon');$('quiz').hidden=true;oxO.visible=oxXm.visible=false;if(inGame)oxPub()}
-function oxHear(v,name){if(!Array.isArray(v)||!inGame)return;const[id,el]=v;if(!Number.isInteger(id)||id<1||id>1e9+1||!Number.isFinite(el)||el<0||el>OXL||oxDone.has(id))return;const t0=performance.now()-el;
-if(ox&&ox.id===id){if(t0<ox.t0)ox.t0=t0;return}
-if(ox){if(oxEl()<OXT.intro&&el<OXT.intro&&id<ox.id){const j=ox.joined;oxDone.add(ox.id);oxBegin(id,el,name,j)}return}oxBegin(id,el,name,false)}
-const oxRank=()=>[...(ox.joined?[{n:prof.n,s:ox.score,a:me}]:[]),...[...others.values()].filter(a=>a.ox&&a.ox[0]===ox.id&&a.ox[3]).map(a=>({n:a.name,s:a.ox[2]|0,a}))].sort((a,b)=>b.s-a.s);
-function oxTick(){if(!ox)return;const el=oxEl();if(el>=OXALL)return oxStop();
-const i=Math.floor((el-OXT.intro)/(OXT.ask+OXT.rev)),r=el<OXT.intro?el:(el-OXT.intro)%(OXT.ask+OXT.rev),ph=el<OXT.intro?'in':el>=OXL?'end':r<OXT.ask?'ask':'rev',q=ox.q[i];
+function oxInvite(){if(!ox||!ox.joined)return;if(others.size)net.set({a:[++seq,'oxinv',ox.id]});const link=/^http/.test(location.protocol)?location.href:'';const say=c=>toast(others.size?'마을에 있는 친구들에게 초대를 보냈어요'+(c?'. 주소도 복사했어요':''):c?'주소를 복사했어요. 친구에게 붙여 넣어 보내세요':'아직 마을에 친구가 없어요. 주소를 보내 불러 보세요');if(link&&navigator.clipboard)navigator.clipboard.writeText(link).then(()=>say(true),()=>say(false));else say(false)}
+function oxInvited(a,id){if(!ox||ox.id!==id||ox.joined)return;ox.hide=false;ox.key='';toast(a.name+'님이 OX 퀴즈에 초대했어요');tone(784,.1);tone(1046,.08);oxTick()}
+function oxGo(){if(!ox||!ox.host||ox.t0!==null)return;ox.t0=performance.now();oxPub();oxTick()}
+function oxStop(){if(!ox)return;const j=ox.joined;if(j){tDist=9;tPitch=.36}oxDone.add(ox.id);ox=null;document.body.classList.remove('quizon');$('quiz').hidden=true;oxO.visible=oxXm.visible=false;if(inGame&&j)oxPub()}
+function oxHear(v,a){if(!Array.isArray(v)||!inGame)return;const[id,el,,role,mask]=v;if(!Number.isInteger(id)||id<1||id>1e9+1||!Number.isFinite(el)||!Number.isInteger(mask)||mask<1||mask>OXALLM||oxDone.has(id))return;
+if(ox&&ox.id===id){if(role===2){ox.seen=performance.now();ox.hostId??=ox.host?null:a.id;ox.by=ox.host?ox.by:a.name}if(el>=0){const t0=performance.now()-el;if(ox.t0===null){if(el>oxLen())return;ox.t0=t0;ox.key=''}else if(t0<ox.t0)ox.t0=t0}return}
+const total=OXT.intro+oxCats(mask).length*OXPER*(OXT.ask+OXT.rev);if(el>total||(el<0&&role!==2))return;
+if(ox){if(ox.t0===null&&el<0&&id<ox.id){const j=ox.joined;oxDone.add(ox.id);oxOpen(id,mask,el,a.name,a.id);if(j)oxJoin()}return}
+oxOpen(id,mask,el,a.name,a.id);tone(784,.1);tone(1046,.08);oxTick()}
+const oxRank=()=>[...(ox.joined?[{n:prof.n,s:ox.score,a:me}]:[]),...[...others.values()].filter(a=>a.ox&&a.ox[0]===ox.id).map(a=>({n:a.name,s:a.ox[2]|0,a}))].sort((a,b)=>b.s-a.s);
+function oxTick(){if(!ox)return;const el=oxEl(),N=ox.q.length,L=oxLen(),rk=oxRank(),set=(a,b,c)=>{$('oxS').textContent=a;$('oxQ').textContent=b;$('oxA').textContent=c};
+$('quiz').hidden=ox.hide||doorOpen||calm||panel==='oxset'||(el>=L&&!ox.joined);
+if(el<0){ // 대기실
+if(!ox.host&&!others.get(ox.hostId)?.ox||!ox.host&&others.get(ox.hostId)?.ox?.[0]!==ox.id){if(performance.now()-ox.seen>2500){const j=ox.joined,by=ox.by;oxStop();if(j)toast(by+'님이 퀴즈방을 닫았어요')}return}ox.seen=performance.now();
+$('oxBar').style.width='0';const key=['lobby',ox.joined,ox.by,rk.map(x=>x.n)].join();if(key===ox.key)return;ox.key=key;$('oxR').replaceChildren();
+set(ox.host?'내 OX 퀴즈방':ox.by+'님의 OX 퀴즈방',ox.joined?`참가 ${rk.length}명`:'같이 할래요?',`${oxNames(ox.mask)} · ${N}문제`);
+if(ox.joined){const li=document.createElement('li');li.className='in';li.textContent=rk.map(x=>x.n).join(', ');$('oxR').append(li)}
+$('oxJ').hidden=ox.joined;$('oxG').hidden=!ox.host;$('oxG').textContent=rk.length>1?`${rk.length}명이서 시작하기`:'혼자 시작하기';$('oxV').hidden=!ox.joined;$('oxC').textContent=ox.host?'방 닫기':ox.joined?'나가기':'닫기';
+$('oxW').textContent=ox.joined&&!ox.host?ox.by+'님이 시작하면 문제가 나와요':'';return}
+if(el>=L+OXT.end)return oxStop();$('oxW').textContent='';$('oxG').hidden=$('oxV').hidden=true;
+const step=OXT.ask+OXT.rev,i=Math.floor((el-OXT.intro)/step),r=el<OXT.intro?el:(el-OXT.intro)%step,ph=el<OXT.intro?'in':el>=L?'end':r<OXT.ask?'ask':'rev',q=ox.q[i];
 if(ph==='rev'&&ox.joined&&ox.judged<i){ox.judged=i;ox.mine=oxSide(me);if(ox.mine===q[1]){ox.score++;[0,4,7].forEach((n,k)=>setTimeout(()=>tone(660*2**(n/12),.13,.6),k*90));burst(me.x,2,me.z,14,0xffd27a);me.act='jump';me.at=0;net.set({a:[++seq,'jump','']})}else{tone(196,.2,.7,'triangle');me.hit=.7}oxPub()}
 oxO.material.opacity=ph==='rev'?(q[1]==='O'?1:.15):.9;oxXm.material.opacity=ph==='rev'?(q[1]==='X'?1:.15):.9;
-$('quiz').hidden=ox.hide||doorOpen||calm||(ph==='end'&&!ox.joined);
-const full={in:OXT.intro,ask:OXT.ask,rev:OXT.rev,end:OXT.end}[ph],at=ph==='end'?el-OXL:r;$('oxBar').style.width=(100-at/full*100).toFixed(1)+'%';
-const rk=oxRank(),key=[ph,i,ox.joined,ox.score,rk.map(x=>x.n+x.s)].join();
+const full={in:OXT.intro,ask:OXT.ask,rev:OXT.rev,end:OXT.end}[ph],at=ph==='end'?el-L:r;$('oxBar').style.width=(100-at/full*100).toFixed(1)+'%';
+const key=[ph,i,ox.joined,ox.score,rk.map(x=>x.n+x.s)].join();
 if(ph==='ask'&&ox.joined){const s=Math.ceil((OXT.ask-r)/1e3);if(s<=3&&s!==ox.beep){ox.beep=s;tone(587,.1,.2)}if(s>3)ox.beep=0}
-if(key===ox.key)return;ox.key=key;const set=(a,b,c)=>{$('oxS').textContent=a;$('oxQ').textContent=b;$('oxA').textContent=c};
-$('oxJ').hidden=ox.joined||ph==='end';$('oxC').textContent=ox.joined?'그만하기':'닫기';$('oxR').replaceChildren();
-if(ph==='in')set(ox.joined?'곧 시작해요':ox.by+'님이 열었어요','OX 퀴즈 '+OXN+'문제',ox.joined?'맞다고 생각하면 O, 틀리다고 생각하면 X로 뛰어가세요':'지금 참가하면 바로 O, X 앞으로 이동해요');
-if(ph==='ask')set(`${i+1} / ${OXN} 문제`+(ox.joined?` · 내 점수 ${ox.score}`:''),q[0],'');
-if(ph==='rev')set(ox.joined&&ox.judged===i?(ox.mine===q[1]?'정답이에요!':ox.mine?'아쉬워요, 땡!':'O나 X 위에 서 있어야 해요'):`${i+1} / ${OXN} 문제`,`정답은 ${q[1]}`,q[2]);
+if(key===ox.key)return;ox.key=key;$('oxJ').hidden=ox.joined||ph==='end';$('oxC').textContent=ox.joined?(ph==='end'?'닫기':'그만하기'):'닫기';$('oxR').replaceChildren();
+if(ph==='in')set('곧 시작해요',`${N}문제 준비!`,'맞으면 O, 틀리면 X로 뛰어가세요');
+if(ph==='ask')set(`${q[3]} · ${i+1} / ${N}`+(ox.joined?` · 내 점수 ${ox.score}`:''),q[0],'');
+if(ph==='rev')set(ox.joined&&ox.judged===i?(ox.mine===q[1]?'정답이에요!':ox.mine?'아쉬워요, 땡!':'O나 X 위에 서 있어야 해요'):`${i+1} / ${N}`,`정답은 ${q[1]}`,q[2]);
 if(ph==='end'){const top=rk[0]?.s||0,w=rk.filter(x=>x.s===top&&top>0);set('OX 퀴즈 결과',w.length?`1등 ${w.slice(0,3).map(x=>x.n).join(', ')}${w.length>3?` 외 ${w.length-3}명`:''}`:'모두 수고했어요','');
 $('oxR').replaceChildren(...rk.slice(0,5).map(x=>{const l=document.createElement('li'),b=document.createElement('b');b.textContent=x.s+'점';l.append(x.n,b);return l}));
 if(ox.joined&&!ox.fin){ox.fin=true;[0,4,7,12].forEach((n,k)=>setTimeout(()=>tone(523*2**(n/12),.15,1.2),k*130));for(const x of w){burst(x.a.x,2.4,x.a.z,18,0xffd27a);if(x.a!==me)x.a.act='cheer',x.a.at=0}if(w.some(x=>x.a===me)){me.act='cheer';me.at=0;net.set({a:[++seq,'cheer','']})}}}}
-$('oxJ').onclick=oxJoin;$('oxC').onclick=()=>{if(ox&&!ox.joined){ox.hide=true;$('quiz').hidden=true}else if(ox){const id=ox.id;oxStop();oxDone.add(id)}};
-setInterval(oxTick,150);setInterval(()=>{if(ox&&inGame&&oxEl()<OXL+3e3&&(ox.joined||ox.by===prof.n))oxPub()},1500);
+$('oxJ').onclick=oxJoin;$('oxG').onclick=oxGo;$('oxV').onclick=oxInvite;$('oxC').onclick=()=>{if(!ox)return;if(ox.joined)oxStop();else{ox.hide=true;$('quiz').hidden=true}};
+setInterval(oxTick,150);setInterval(()=>{if(ox&&inGame&&ox.joined&&oxEl()<oxLen()+3e3)oxPub()},1500);
 
 /* ---------- 트리 점등식: 한국 시간 낮 12시와 밤 12시, 모두 같은 순간에 ---------- */
 const HALF=432e5,sprites=scene.userData.tree.children.filter(o=>o.isSprite).map(o=>({o,k:o.material.opacity})),starM=scene.userData.tree.userData.top.material;
