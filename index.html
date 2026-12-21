@@ -113,14 +113,16 @@ body.calm #dash,body.calm #fpBtn{visibility:hidden}
 #vehTop span{display:flex;gap:6px}
 #vehTop button{min-height:44px;padding:0 16px;border-radius:14px;font-weight:700;background:var(--berry);color:#fff}
 #vehTop #vOff{background:#ece6f8;color:var(--ink)}
-#vRes{font-weight:700;min-height:24px;margin:4px 0 8px;text-align:center}
-#vBox{position:relative;width:132px;height:132px;margin:6px auto 4px;border-radius:26px;background:linear-gradient(160deg,#ff6f8f,#d93558);box-shadow:0 6px 0 #6e142699;display:grid;place-items:center;user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer;transform-origin:50% 60%}
-#vBox span{font-size:70px;line-height:1;pointer-events:none}
+#vRes{font-weight:700;min-height:24px;margin:4px 0 8px;text-align:center;flex:0 0 auto}
+#vBox{position:relative;flex:0 0 auto;width:104px;height:104px;margin:6px auto 14px;border-radius:26px;background:linear-gradient(160deg,#ff6f8f,#d93558);box-shadow:0 6px 0 #6e142699;display:grid;place-items:center;user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer;transform-origin:50% 60%}
+#vBox span{font-size:56px;line-height:1;pointer-events:none}
 #vBox[aria-disabled="true"]{filter:grayscale(.7);opacity:.6;cursor:default}
 #vBar{position:absolute;left:14px;right:14px;bottom:-16px;height:8px;border-radius:8px;background:#ece6f8;overflow:hidden;display:block}
 #vBar b{display:block;height:100%;width:0;background:#ffc95c}
 #vBox.pop span{animation:pop .4s cubic-bezier(.3,1.7,.5,1)}
-#vehG{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:60vh;overflow:auto;padding:2px}
+#veh{display:flex;flex-direction:column;max-height:calc(100vh - 120px);overflow:hidden}
+#vehG{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:1 1 auto;min-height:0;overflow:auto;padding:2px}
+#veh .hint{flex:0 0 auto}
 #vehG h3{grid-column:1/-1;font-size:14px;margin:8px 0 2px;color:var(--soft)}
 #vehG button{min-height:44px;border-radius:12px;background:#ece6f8;font-size:13px;padding:4px 6px;line-height:1.2;color:var(--soft);box-shadow:inset 0 0 0 2px transparent}
 #vehG button[data-t="0"]{box-shadow:inset 0 0 0 2px #ff3d7f}
