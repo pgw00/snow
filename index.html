@@ -50,7 +50,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <div id="top" hidden>
   <button class="pill" id="people" aria-label="접속 중인 사람 보기"><span class="dot" id="dot"></span><span id="count">1명</span></button>
   <button class="pill" id="roomBtn" aria-label="방 초대하기"><span id="roomName">광장</span></button>
-  <div class="pill" id="gifts" title="마을에 숨은 선물">선물 0/6</div>
+  <div class="pill" id="gifts" title="마을에 숨은 선물상자">선물상자 0/6</div>
   <i></i>
   <button class="pill" id="sound" aria-label="소리 켜고 끄기"></button>
   <button class="pill" id="meBtn" aria-label="내 눈사람 꾸미기"><span></span></button>
@@ -85,7 +85,7 @@ body.calm #top,body.calm #bar,body.calm #tags,body.calm #stick,body.calm #near{v
 <div id="stick" hidden aria-hidden="true"><i></i></div>
 <button id="near" hidden></button>
 <section class="sheet" id="play" hidden aria-label="놀기"><div id="acts"></div></section>
-<section class="sheet" id="veh" hidden aria-label="탈것"><div id="vehTop"><b id="vInfo"></b><span><button id="vOff" hidden>내리기</button><button id="vDraw">뽑기</button></span></div><p id="vRes"></p><div id="vehG"></div><p class="hint">뽑기는 무료예요. 굉장해 엄청나 2%, 레전더리 8%, 스페셜 25%, 일반 65%</p></section>
+<section class="sheet" id="veh" hidden aria-label="탈것"><div id="vehTop"><b id="vInfo"></b><span><button id="vOff" hidden>내리기</button><button id="vDraw">뽑기</button></span></div><p id="vRes"></p><div id="vehG"></div><p class="hint">뽑기권은 선물상자 6개를 모으면 1장 생겨요. 선물상자는 모은 뒤 1시간 30분마다 다시 나와요. 굉장해 엄청나 2%, 레전더리 8%, 스페셜 25%, 일반 65%</p></section>
 <section class="sheet" id="chat" hidden aria-label="메시지">
   <ul id="log" aria-live="polite"><li class="sys">들어온 뒤에 오간 메시지가 여기에 보여요.</li></ul>
   <form class="say" id="sayForm"><input type="text" id="say" maxlength="80" autocomplete="off" aria-label="메시지" placeholder="한마디 (개인정보는 적지 마세요)"><button class="go">보내기</button></form>
@@ -431,12 +431,12 @@ if(deco==='tree')add(new T.ConeGeometry(.35,.9,9),mat(0x3f9b7c),0,seat+.7,-.4,g)
 if(deco==='gift'){add(new T.BoxGeometry(.5,.5,.5),red,0,seat+.3,-.4,g);add(new T.BoxGeometry(.52,.08,.52),gold,0,seat+.3,-.4,g)}
 return{g,seat}}
 const owned=()=>store.get('snow.v.'+acct)||[];
-function vehRender(){const own=owned(),G=$('vehG');$('vInfo').textContent=`보유 ${own.length}/${VEH.length}`;$('vOff').hidden=!me.vid;
+function vehRender(){const own=owned(),G=$('vehG');$('vInfo').textContent=`보유 ${own.length}/${VEH.length} · 뽑기권 ${gst?gst.t:0}장`;$('vDraw').disabled=!gst||gst.t<1;$('vOff').hidden=!me.vid;
 G.replaceChildren(...VT.flatMap((tn,t)=>{const h=document.createElement('h3');h.textContent=`${tn} (${VEH.filter(v=>v[1]===t).length}개)`;
 return[h,...VEH.map((v,i)=>{if(v[1]!==t)return null;const id=i+1,has=own.includes(id),b=document.createElement('button');b.type='button';b.dataset.t=t;b.className=(has?'own':'')+(me.vid===id?' on':'');b.textContent=has?v[0]:'???';b.disabled=!has;b.onclick=()=>{vehEquip(me.vid===id?0:id);vehRender()};return b}).filter(Boolean)]}))}
 function vehEquip(id){me.setVeh(id);net.set({v:id});toast(id?`${VEH[id-1][0]}에 탔어요`:'탈것에서 내렸어요')}
 function vehOpen(){if(!inGame||doorOpen)return;if(panel!=='veh')open('veh');vehRender()}
-function vehDraw(){const r=Math.random(),t=r<VW[0]?0:r<VW[1]?1:r<VW[2]?2:3,pool=VEH.map((v,i)=>i+1).filter(id=>VEH[id-1][1]===t),id=pool[Math.random()*pool.length|0],own=owned(),fresh=!own.includes(id);
+function vehDraw(){if(!gst||gst.t<1){toast('뽑기권이 없어요. 선물상자 6개를 모으면 1장을 받아요');return}gst.t--;giftSave();giftHud();const r=Math.random(),t=r<VW[0]?0:r<VW[1]?1:r<VW[2]?2:3,pool=VEH.map((v,i)=>i+1).filter(id=>VEH[id-1][1]===t),id=pool[Math.random()*pool.length|0],own=owned(),fresh=!own.includes(id);
 if(fresh){own.push(id);store.set('snow.v.'+acct,own)}
 $('vRes').textContent=(fresh?'새로 얻었어요! ':'이미 가지고 있어요: ')+`[${VT[t]}] ${VEH[id-1][0]}`;tone(t===0?1046:t===1?880:660,.1,.6);if(t===0)firework();vehRender()}
 $('vDraw').onclick=vehDraw;$('vOff').onclick=()=>{vehEquip(0);vehRender()};
@@ -498,7 +498,13 @@ dropAll();try{location.hash=roomSel?'#room-'+roomSel:'#plaza'}catch{}
 $('roomName').textContent=roomSel?'친구 방 '+roomSel:'광장';if(ok){net.set(pub());net.onchange()}hud()}
 $('door').onsubmit=async e=>{e.preventDefault();wake();prof.n=cleanName($('nick').value)||freshProfile().n;const code=friend?$('code').value:'';if(friend&&!code){$('code').focus();return toast('방 코드를 적어 주세요.')}
 $('enter').disabled=true;await Promise.race([acctReady,new Promise(r=>setTimeout(r,1500))]);$('enter').disabled=false;enter(code)};
-function enter(code){store.set('snow.p.'+acct,prof);applyMe();doorOpen=false;$('door').hidden=true;$('top').hidden=$('bar').hidden=$('stick').hidden=$('fab').hidden=$('dash').hidden=false;canvas.focus({preventScroll:true});
+const GIFT_CD=90*60e3;let gst=null;
+// 선물상자 상태: 상자마다 다시 생기는 시각(u), 모은 상자 수(c), 뽑기권 수(t). 계정마다 따로 저장한다
+function giftLoad(){gst=store.get('snow.g.'+acct)||{t:0,c:0,u:[0,0,0,0,0,0]};if(!Array.isArray(gst.u)||gst.u.length!==6)gst.u=[0,0,0,0,0,0];
+gifts.forEach((g,i)=>{const gone=gst.u[i]&&gst.u[i]>Date.now();if(!gone)gst.u[i]=0;g.got=!!gone;g.g.visible=!gone});giftHud()}
+const giftSave=()=>store.set('snow.g.'+acct,gst);
+const giftHud=()=>{$('gifts').textContent=`선물상자 ${gst.c}/6 · 뽑기권 ${gst.t}`};
+function enter(code){giftLoad();store.set('snow.p.'+acct,prof);applyMe();doorOpen=false;$('door').hidden=true;$('top').hidden=$('bar').hidden=$('stick').hidden=$('fab').hidden=$('dash').hidden=false;canvas.focus({preventScroll:true});
 const first=!inGame;inGame=true;if(first){tDist=9;tPitch=.36}
 if(first||code!==roomSel)go(code);else net.set(pub());if(first)toast('선물 6개가 마을 곳곳에 숨어 있어요')}
 $('meBtn').onclick=()=>{open(null);doorOpen=true;$('door').hidden=false;$('doorT').textContent='내 눈사람';$('enter').textContent='이대로 놀기';friend=!!roomSel;if(roomSel)$('code').value=roomSel;me.r=yaw;drawDoor()};
@@ -797,7 +803,7 @@ function frame(dt,t){
     if(!dead&&p.y<17&&Math.hypot(p.x,p.z)<treeR(p.y)+.4)dead=true;if(dead){burst(p.x,Math.max(.1,p.y),p.z,9);puff();scene.remove(b.m);balls.splice(i,1)}}
   for(let i=bits.length;i--;){const b=bits[i];b.t-=dt;b.v.y-=(b.h?1:9)*dt;b.m.position.addScaledVector(b.v,dt*(b.h?.6:1));if(b.h)b.m.quaternion.copy(cam.quaternion);b.m.scale.setScalar(clamp(b.t*2,0,1));if(b.t<=0){scene.remove(b.m);b.m.material.dispose();bits.splice(i,1)}}
   for(const p of pads){p.hot=Math.max(0,p.hot-dt*1.6);p.m.position.y=.1-p.hot*.08;p.m.material[1].emissiveIntensity=.3+p.hot*.9}
-  for(const g of gifts){if(g.got)continue;g.g.rotation.y=t;g.g.position.y=.6+Math.sin(t*2+g.x)*.1;if(inGame&&Math.hypot(g.x-me.x,g.z-me.z)<1.2){g.got=true;g.g.visible=false;nGift++;burst(g.x,1,g.z,14,0xffd27a);[0,4,7].forEach((n,i)=>setTimeout(()=>tone(660*2**(n/12),.12,.7),i*110));$('gifts').textContent=`선물 ${nGift}/6`;toast(nGift===6?'선물을 모두 찾았어요! 축하해요':`선물을 찾았어요 (${nGift}/6)`)}}
+  for(const g of gifts){const i=gifts.indexOf(g);if(g.got){if(gst&&gst.u[i]&&Date.now()>=gst.u[i]){gst.u[i]=0;g.got=false;g.g.visible=true;giftSave()}continue}g.g.rotation.y=t;g.g.position.y=.6+Math.sin(t*2+g.x)*.1;if(inGame&&gst&&Math.hypot(g.x-me.x,g.z-me.z)<1.2){g.got=true;g.g.visible=false;nGift++;gst.u[i]=Date.now()+GIFT_CD;gst.c++;let msg;if(gst.c>=6){gst.c=0;gst.t++;msg='선물상자 6개를 모아 뽑기권 1장을 받았어요!'}else msg=`선물상자를 찾았어요 (${gst.c}/6)`;giftSave();giftHud();burst(g.x,1,g.z,14,0xffd27a);[0,4,7].forEach((n,i)=>setTimeout(()=>tone(660*2**(n/12),.12,.7),i*110));toast(msg)}}
   ceremony(dt);
   // 트리: 근처에서 함께 춤추는 사람이 많을수록 환해진다
   party+=((dancers?Math.min(1,.35+dancers*.22):0)-party)*(1-Math.exp(-dt*2));twinkles.forEach((m,i)=>{m.opacity=lit*(calmMotion?.85:.72+.28*Math.sin(t*(1.6+party*6)+i*2.1));m.size=.95+party*.75;m.color.setHSL(party>.05?(t*.15+i/3)%1:.11,party>.05?.95:1,party>.05?.72:.78)});
