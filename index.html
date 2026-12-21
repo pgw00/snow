@@ -104,8 +104,12 @@ body.calm #top,body.calm #bar,body.calm #tags,body.calm #stick,body.calm #near{v
 @keyframes pop{from{transform:scale(.2)}}
 #show{position:fixed;left:0;right:0;top:24%;text-align:center;font:clamp(38px,11vw,84px)/1.1 Jua,sans-serif;color:#fff;pointer-events:none;text-shadow:0 5px 0 #2c2450,0 0 24px #2c2450}
 #show.big{font-size:clamp(110px,34vw,210px)}
+#dash{position:fixed;right:14px;bottom:calc(176px + var(--sb));width:58px;height:58px;border-radius:50%;background:var(--snow);box-shadow:0 4px 0 #1b1c4555;color:var(--ink);font:700 15px/1 'Jua','Noto Sans KR',sans-serif;display:grid;place-items:center}
+#dash.on{background:var(--berry);color:#fff;box-shadow:0 4px 0 #6e1426aa}
+body.calm #dash{visibility:hidden}
 body.calm #fab{visibility:hidden}
 </style>
+<button id="dash" hidden aria-pressed="false" aria-label="대시: 빠르게 걷기">대시</button>
 <button id="fab" hidden aria-label="이모티콘 보내기"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M13 14.500c-2-1.300-3-2.300-3-3.500a1.500 1.500 0 0 1 3-.5 1.500 1.500 0 0 1 3 .5c0 1.200-1 2.200-3 3.500z"/></svg></button>
 <section class="sheet" id="emo" hidden aria-label="이모티콘"><div id="emoG"></div></section>
 <div id="show" hidden role="status"></div>
@@ -437,13 +441,13 @@ dropAll();try{location.hash=roomSel?'#room-'+roomSel:'#plaza'}catch{}
 $('roomName').textContent=roomSel?'친구 방 '+roomSel:'광장';if(ok){net.set(pub());net.onchange()}hud()}
 $('door').onsubmit=async e=>{e.preventDefault();wake();prof.n=cleanName($('nick').value)||freshProfile().n;const code=friend?$('code').value:'';if(friend&&!code){$('code').focus();return toast('방 코드를 적어 주세요.')}
 $('enter').disabled=true;await Promise.race([acctReady,new Promise(r=>setTimeout(r,1500))]);$('enter').disabled=false;enter(code)};
-function enter(code){store.set('snow.p.'+acct,prof);applyMe();doorOpen=false;$('door').hidden=true;$('top').hidden=$('bar').hidden=$('stick').hidden=$('fab').hidden=false;canvas.focus({preventScroll:true});
+function enter(code){store.set('snow.p.'+acct,prof);applyMe();doorOpen=false;$('door').hidden=true;$('top').hidden=$('bar').hidden=$('stick').hidden=$('fab').hidden=$('dash').hidden=false;canvas.focus({preventScroll:true});
 const first=!inGame;inGame=true;if(first){tDist=9;tPitch=.36}
 if(first||code!==roomSel)go(code);else net.set(pub());if(first)toast('선물 6개가 마을 곳곳에 숨어 있어요')}
 $('meBtn').onclick=()=>{open(null);doorOpen=true;$('door').hidden=false;$('doorT').textContent='내 눈사람';$('enter').textContent='이대로 놀기';friend=!!roomSel;if(roomSel)$('code').value=roomSel;me.r=yaw;drawDoor()};
 
 $('exit').onclick=()=>{open(null);inGame=false;doorOpen=true;target=null;me.act=null;keys.clear();net.leave();dropAll();msgs=[];net.state={};roomSel='';try{location.hash='#plaza'}catch{}
-$('top').hidden=$('bar').hidden=$('stick').hidden=$('fab').hidden=true;$('door').hidden=false;$('doorT').textContent='눈송이 마을';$('enter').textContent='마을로 들어가기';me.x=spawn;me.z=18;me.vx=me.vz=0;drawDoor();toast('마을에서 나왔어요')};
+$('top').hidden=$('bar').hidden=$('stick').hidden=$('fab').hidden=$('dash').hidden=true;dash=false;$('dash').classList.remove('on');$('door').hidden=false;$('doorT').textContent='눈송이 마을';$('enter').textContent='마을로 들어가기';me.x=spawn;me.z=18;me.vx=me.vz=0;drawDoor();toast('마을에서 나왔어요')};
 
 /* ---------- 다른 사람 ---------- */
 const others=new Map();let firstSync=0;
@@ -485,6 +489,7 @@ function emote(a,i){if(!EMO[i])return;a.emo.hidden=true;void a.emo.offsetWidth;a
 $('emoG').innerHTML=EMO.map((e,i)=>`<button data-i="${i}" aria-label="이모티콘 ${e}">${e}</button>`).join('');
 $('emoG').onclick=e=>{const b=e.target.closest('button'),n=performance.now();if(!b||n-lastEmo<250||!inGame||doorOpen)return;lastEmo=n;emote(me,+b.dataset.i);net.set({a:[++seq,'emo',+b.dataset.i]})};
 $('fab').onclick=()=>open('emo');
+let dash=false;$('dash').onclick=()=>{dash=!dash;$('dash').classList.toggle('on',dash);$('dash').setAttribute('aria-pressed',dash);toast(dash?'빨리 걸어요':'기본 속도로 돌아왔어요')};
 let near=null;const five=()=>{if(!near)return;const o=near;me.r=Math.atan2(o.x-me.x,o.z-me.z);act('five',o.id);o.act='five';o.at=0;hearts(me,o);tone(784,.1)};
 $('near').onclick=five;
 
@@ -715,7 +720,7 @@ function frame(dt,t){
   let ix=0,iz=0;if(inGame&&!doorOpen&&!calm){if(!typing()){ix=(keys.has('KeyD')||keys.has('ArrowRight'))-(keys.has('KeyA')||keys.has('ArrowLeft'));iz=(keys.has('KeyS')||keys.has('ArrowDown'))-(keys.has('KeyW')||keys.has('ArrowUp'))}ix+=stick.x;iz+=stick.y}
   let l=Math.hypot(ix,iz),wx=0,wz=0;if(l>.12){target=null;const s=Math.min(1,l)/l;wx=(ix*Math.cos(yaw)+iz*Math.sin(yaw))*s;wz=(iz*Math.cos(yaw)-ix*Math.sin(yaw))*s;if(stick.x&&!ptr.size)yaw-=stick.x*dt*.9}
   else if(target){const dx=target.x-me.x,dz=target.z-me.z,d=Math.hypot(dx,dz);target.t+=dt;if(d<.25||target.t>9)target=null;else{wx=dx/d;wz=dz/d}}
-  const ice=Math.hypot(me.x-POND.x,me.z-POND.z)<POND.r,sp=ice?8:5.4,f=1-Math.exp(-dt*(ice?1.1:12));me.vx+=(wx*sp-me.vx)*f;me.vz+=(wz*sp-me.vz)*f;
+  const ice=Math.hypot(me.x-POND.x,me.z-POND.z)<POND.r,sp=(ice?8:5.4)*(dash?1.9:1),f=1-Math.exp(-dt*(ice?1.1:12));me.vx+=(wx*sp-me.vx)*f;me.vz+=(wz*sp-me.vz)*f;
   me.x+=me.vx*dt;me.z+=me.vz*dt;const want=Math.hypot(wx,wz)>.05;me.mv=want||Math.hypot(me.vx,me.vz)>.5;
   for(const s of solids){const dx=me.x-s.x,dz=me.z-s.z,d=Math.hypot(dx,dz)||.01,r=s.r+.5;if(d<r){me.x=s.x+dx/d*r;me.z=s.z+dz/d*r}}
   if(inGame)for(const o of others.values()){const dx=me.x-o.x,dz=me.z-o.z,d=Math.hypot(dx,dz);if(d<1&&d>.001){const k=(1-d)*Math.min(1,dt*9);me.x+=dx/d*k;me.z+=dz/d*k}}
