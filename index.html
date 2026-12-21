@@ -85,7 +85,7 @@ body.calm #top,body.calm #bar,body.calm #tags,body.calm #stick,body.calm #near{v
 <div id="stick" hidden aria-hidden="true"><i></i></div>
 <button id="near" hidden></button>
 <section class="sheet" id="play" hidden aria-label="놀기"><div id="acts"></div></section>
-<section class="sheet" id="veh" hidden aria-label="탈것"><div id="vehTop"><b id="vInfo"></b><span><button id="vOff" hidden>내리기</button></span></div><div id="vBox" role="button" tabindex="0" aria-label="크리스마스 상자, 누르고 있으면 열려요"><span>🎁</span><i id="vBar"><b></b></i></div><p id="vRes"></p><div id="vehG"></div><p class="hint">뽑기권은 선물상자 6개를 모으면 1장 생겨요. 선물상자는 모은 뒤 1시간 30분마다 다시 나와요.<br>확률: 굉장해 엄청나 1% (1개) · 레전더리 5% (5개) · 스페셜 15% (10개) · 일반 34% (15개) · 꽝 45%</p></section>
+<section class="sheet" id="veh" hidden aria-label="탈것"><div id="vehTop"><b id="vInfo"></b><span><button id="vOff" hidden>내리기</button></span></div><div id="vBox" role="button" tabindex="0" aria-label="크리스마스 상자, 누르고 있으면 열려요"><span>🎁</span><i id="vBar"><b></b></i></div><p id="vRes"></p><div id="vehG"></div><p class="hint">뽑기권은 선물상자 6개를 모으면 1장 생겨요. 선물상자는 모은 뒤 1시간 30분마다 다시 나와요.<br>확률: 굉장해 엄청나 2% (1개) · 레전더리 8% (5개) · 스페셜 25% (10개) · 일반 65% (15개)</p></section>
 <section class="sheet" id="chat" hidden aria-label="메시지">
   <ul id="log" aria-live="polite"><li class="sys">들어온 뒤에 오간 메시지가 여기에 보여요.</li></ul>
   <form class="say" id="sayForm"><input type="text" id="say" maxlength="80" autocomplete="off" aria-label="메시지" placeholder="한마디 (개인정보는 적지 마세요)"><button class="go">보내기</button></form>
@@ -411,7 +411,7 @@ if(l[3]===4){for(let i=0;i<5;i++){const q=i*PI*.4;hd(new T.SphereGeometry(.07,8,
 const el=document.createElement('div');el.className='tag';a.bub=document.createElement('p');a.bub.hidden=true;a.lab=document.createElement('b');a.emo=document.createElement('em');a.emo.hidden=true;el.append(a.emo,a.bub,a.lab);$('tags').append(el);a.el=el;
 a.free=()=>{scene.remove(root);el.remove()};return a}
 /* ---------- 탈것 ---------- */
-const VT=['굉장해 엄청나','레전더리','스페셜','일반'],VW=[.01,.06,.21,.55];
+const VT=['굉장해 엄청나','레전더리','스페셜','일반'],VW=[.02,.1,.35,1];
 // [이름, 등급, 모양, 색, 장식]  id는 순서대로 1부터
 const VEH=[
 ['루돌프 썰매',0,'sleigh',0xd93558,'glow'],
