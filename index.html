@@ -555,6 +555,8 @@ const GIFT_CD=90*60e3;let gst=null;
 function giftLoad(){gst=store.get('snow.g.'+acct)||{t:0,c:0,u:[0,0,0,0,0,0]};if(!Array.isArray(gst.u)||gst.u.length!==6)gst.u=[0,0,0,0,0,0];
 // 공지 보너스: 계정마다 한 번만 뽑기권 5장을 준다
 if(!store.get('snow.bonus5.'+acct)){gst.t+=5;store.set('snow.bonus5.'+acct,1);giftSave();setTimeout(()=>toast('뽑기권 5장을 받았어요!'),600)}
+// 추가 보너스: 계정마다 한 번만 뽑기권 10장을 준다
+if(!store.get('snow.bonus10.'+acct)){gst.t+=10;store.set('snow.bonus10.'+acct,1);giftSave();setTimeout(()=>toast('뽑기권 10장을 받았어요!'),1400)}
 
 gifts.forEach((g,i)=>{const gone=gst.u[i]&&gst.u[i]>Date.now();if(!gone)gst.u[i]=0;g.got=!!gone;g.g.visible=!gone});giftHud()}
 const giftSave=()=>store.set('snow.g.'+acct,gst);
