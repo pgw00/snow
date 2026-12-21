@@ -85,7 +85,7 @@ body.calm #top,body.calm #bar,body.calm #tags,body.calm #stick,body.calm #near{v
 <div id="stick" hidden aria-hidden="true"><i></i></div>
 <button id="near" hidden></button>
 <section class="sheet" id="play" hidden aria-label="놀기"><div id="acts"></div></section>
-<section class="sheet" id="veh" hidden aria-label="탈것"><div id="vehTop"><b id="vInfo"></b><span><button id="vOff" hidden>내리기</button><button id="vDraw">뽑기</button></span></div><p id="vRes"></p><div id="vehG"></div><p class="hint">뽑기권은 선물상자 6개를 모으면 1장 생겨요. 선물상자는 모은 뒤 1시간 30분마다 다시 나와요. 굉장해 엄청나 2%, 레전더리 8%, 스페셜 25%, 일반 65%</p></section>
+<section class="sheet" id="veh" hidden aria-label="탈것"><div id="vehTop"><b id="vInfo"></b><span><button id="vOff" hidden>내리기</button><button id="vDraw">뽑기</button></span></div><p id="vRes"></p><div id="vehG"></div><p class="hint">뽑기권은 선물상자 6개를 모으면 1장 생겨요. 선물상자는 모은 뒤 1시간 30분마다 다시 나와요.<br>확률: 굉장해 엄청나 2% (1개) · 레전더리 8% (5개) · 스페셜 25% (10개) · 일반 65% (15개)</p></section>
 <section class="sheet" id="chat" hidden aria-label="메시지">
   <ul id="log" aria-live="polite"><li class="sys">들어온 뒤에 오간 메시지가 여기에 보여요.</li></ul>
   <form class="say" id="sayForm"><input type="text" id="say" maxlength="80" autocomplete="off" aria-label="메시지" placeholder="한마디 (개인정보는 적지 마세요)"><button class="go">보내기</button></form>
@@ -113,7 +113,7 @@ body.calm #dash{visibility:hidden}
 #vehTop button{min-height:44px;padding:0 16px;border-radius:14px;font-weight:700;background:var(--berry);color:#fff}
 #vehTop #vOff{background:#ece6f8;color:var(--ink)}
 #vRes{font-weight:700;min-height:24px;margin:4px 0 8px}
-#vehG{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:42vh;overflow:auto;padding:2px}
+#vehG{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:60vh;overflow:auto;padding:2px}
 #vehG h3{grid-column:1/-1;font-size:14px;margin:8px 0 2px;color:var(--soft)}
 #vehG button{min-height:44px;border-radius:12px;background:#ece6f8;font-size:13px;padding:4px 6px;line-height:1.2;color:var(--soft);box-shadow:inset 0 0 0 2px transparent}
 #vehG button[data-t="0"]{box-shadow:inset 0 0 0 2px #ff3d7f}
