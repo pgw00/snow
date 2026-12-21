@@ -421,6 +421,7 @@ const VEH=[
 ['산타 썰매',2,'sleigh',0xd93558,'bell'],['캔디케인 썰매',2,'sled',0xffffff,'candy'],['선물 수레',2,'cart',0xd93558,'gift'],['트리 수레',2,'cart',0x3f9b7c,'tree'],['스노우모빌',2,'car',0xf08a3c,'bell'],['엘프 자전거',2,'bike',0x3f9b7c,'bell'],['진저 마차',2,'cart',0xa86b3c,'candy'],['오로라 썰매',2,'sled',0x6c5bc4,'glow'],['방울 썰매',2,'sled',0xf2bd4b,'bell'],['눈사람 자동차',2,'car',0x4f8fd9,'star'],
 ['빨간 눈썰매',3,'sled',0xd93558,''],['파란 눈썰매',3,'sled',0x4f8fd9,''],['초록 눈썰매',3,'sled',0x3f9b7c,''],['노란 눈썰매',3,'sled',0xf2bd4b,''],['나무 썰매',3,'sled',0x9a6a45,''],['작은 썰매',3,'sled',0xf08fb4,''],['선물 상자 수레',3,'cart',0xffc95c,''],['양말 수레',3,'cart',0xf08fb4,''],['캐롤 수레',3,'cart',0x6c5bc4,''],['장난감 자동차',3,'car',0xf2bd4b,''],['빨간 자전거',3,'bike',0xd93558,''],['파란 자전거',3,'bike',0x4f8fd9,''],['기차 수레',3,'cart',0x3f9b7c,''],['쿠키 썰매',3,'sled',0xffb36b,''],['젤리 썰매',3,'sled',0xff6f8f,''],
 ['크리스마스 케이크 수레',2,'cart',0xffe9e0,'tree'],['눈꽃 썰매',2,'sled',0x9fd8ff,'glow'],['종소리 썰매',2,'sleigh',0xf2bd4b,'bell'],['자이언트 양말 수레',2,'cart',0xd93558,'candy'],['곰돌이 자전거',2,'bike',0xa86b3c,'bell'],['산타 트럭',2,'car',0xd93558,'gift'],['얼음 왕관 썰매',2,'sled',0x9fe6ff,'star'],['펭귄 자전거',2,'bike',0x2c2450,'wing'],['눈덩이 탱크',2,'car',0xffffff,'bell'],['로켓 산타 썰매',2,'sleigh',0x6c5bc4,'glow']];
+const vStar=(R,r)=>{const s=new T.Shape();for(let i=0;i<10;i++){const a=i*PI/5+PI/2,q=i%2?r:R;s[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}s.closePath();return new T.ExtrudeGeometry(s,{depth:R*.28,bevelEnabled:true,bevelSize:R*.08,bevelThickness:R*.08,bevelSegments:2}).center()};
 // 탈것 하나를 만든다. seat은 눈사람이 앉는 높이
 function vehMesh(id){const[,,kind,col,deco]=VEH[id-1],g=new T.Group(),c=mat(col),dark=mat(0x2c2450,{roughness:.4}),gold=mat(0xffc95c,{metalness:.5,roughness:.3}),w=mat(0xffffff),red=mat(0xd93558),glow=mat(0xff3b5c,{emissive:0xff3b5c,emissiveIntensity:1.4});
 let seat=.4;
@@ -452,7 +453,7 @@ if(deco==='glow')add(new T.SphereGeometry(.16,10,8),glow,...f,g);
 if(deco==='bell')[-1,1].forEach(k=>add(new T.SphereGeometry(.09,8,6),gold,k*.5,seat+.02,.8,g));
 if(deco==='wing')[-1,1].forEach(k=>add(new T.BoxGeometry(.9,.1,.5),w,k*.85,seat+.25,0,g).rotation.z=k*.5);
 if(deco==='candy')[-1,1].forEach(k=>{add(new T.CylinderGeometry(.06,.06,1.1,8),w,k*.55,seat+.55,-.5,g);add(new T.CylinderGeometry(.065,.065,.2,8),red,k*.55,seat+.6,-.5,g)});
-if(deco==='star')add(starS(.3,.13),gold,0,seat+.9,0,g);
+if(deco==='star')add(vStar(.3,.13),gold,0,seat+.9,0,g);
 if(deco==='tree')add(new T.ConeGeometry(.35,.9,9),mat(0x3f9b7c),0,seat+.7,-.4,g);
 if(deco==='gift'){add(new T.BoxGeometry(.5,.5,.5),red,0,seat+.3,-.4,g);add(new T.BoxGeometry(.52,.08,.52),gold,0,seat+.3,-.4,g)}
 // 높은 등급: 금빛 테두리, 반짝이는 전구 줄을 더한다 (일반 등급은 기본 모양)
@@ -463,7 +464,7 @@ if(tier<=2){const gold2=mat(0xffc95c,{metalness:.8,roughness:.2});
   [-1,1].forEach(k=>add(new T.BoxGeometry(.05,.05,2.1),gold2,k*.8,seat+.04,0,g));
 }
 if(tier===0){const sm=mat(0xffe27a,{emissive:0xffc95c,emissiveIntensity:1.6,metalness:.6,roughness:.2});
-  for(let i=0;i<6;i++){const q=i/6*PI*2,st=add(starS(.14,.06),sm,Math.cos(q)*1.3,seat+1.7+Math.sin(q*2)*.12,Math.sin(q)*1.3,g,false);st.rotation.y=q}
+  for(let i=0;i<6;i++){const q=i/6*PI*2,st=add(vStar(.14,.06),sm,Math.cos(q)*1.3,seat+1.7+Math.sin(q*2)*.12,Math.sin(q)*1.3,g,false);st.rotation.y=q}
 }
 return{g,seat}}
 const owned=()=>store.get('snow.v.'+acct)||[];
