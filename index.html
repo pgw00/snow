@@ -85,7 +85,7 @@ body.calm #top,body.calm #bar,body.calm #tags,body.calm #stick,body.calm #near{v
 <div id="stick" hidden aria-hidden="true"><i></i></div>
 <button id="near" hidden></button>
 <section class="sheet" id="play" hidden aria-label="놀기"><div id="acts"></div></section>
-<section class="sheet" id="veh" hidden aria-label="탈것"><div id="vehTop"><b id="vInfo"></b><span><button id="vOff" hidden>내리기</button><button id="vDraw">뽑기</button></span></div><p id="vRes"></p><div id="vehG"></div><p class="hint">뽑기권은 선물상자 6개를 모으면 1장 생겨요. 선물상자는 모은 뒤 1시간 30분마다 다시 나와요.<br>확률: 굉장해 엄청나 2% (1개) · 레전더리 8% (5개) · 스페셜 25% (10개) · 일반 65% (15개)</p></section>
+<section class="sheet" id="veh" hidden aria-label="탈것"><div id="vehTop"><b id="vInfo"></b><span><button id="vOff" hidden>내리기</button></span></div><div id="vBox" role="button" tabindex="0" aria-label="크리스마스 상자, 누르고 있으면 열려요"><span>🎁</span><i id="vBar"><b></b></i></div><p id="vRes"></p><div id="vehG"></div><p class="hint">뽑기권은 선물상자 6개를 모으면 1장 생겨요. 선물상자는 모은 뒤 1시간 30분마다 다시 나와요.<br>확률: 굉장해 엄청나 1% (1개) · 레전더리 5% (5개) · 스페셜 15% (10개) · 일반 34% (15개) · 꽝 45%</p></section>
 <section class="sheet" id="chat" hidden aria-label="메시지">
   <ul id="log" aria-live="polite"><li class="sys">들어온 뒤에 오간 메시지가 여기에 보여요.</li></ul>
   <form class="say" id="sayForm"><input type="text" id="say" maxlength="80" autocomplete="off" aria-label="메시지" placeholder="한마디 (개인정보는 적지 마세요)"><button class="go">보내기</button></form>
@@ -113,7 +113,13 @@ body.calm #dash,body.calm #fpBtn{visibility:hidden}
 #vehTop span{display:flex;gap:6px}
 #vehTop button{min-height:44px;padding:0 16px;border-radius:14px;font-weight:700;background:var(--berry);color:#fff}
 #vehTop #vOff{background:#ece6f8;color:var(--ink)}
-#vRes{font-weight:700;min-height:24px;margin:4px 0 8px}
+#vRes{font-weight:700;min-height:24px;margin:4px 0 8px;text-align:center}
+#vBox{position:relative;width:132px;height:132px;margin:6px auto 4px;border-radius:26px;background:linear-gradient(160deg,#ff6f8f,#d93558);box-shadow:0 6px 0 #6e142699;display:grid;place-items:center;user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer;transform-origin:50% 60%}
+#vBox span{font-size:70px;line-height:1;pointer-events:none}
+#vBox[aria-disabled="true"]{filter:grayscale(.7);opacity:.6;cursor:default}
+#vBar{position:absolute;left:14px;right:14px;bottom:-16px;height:8px;border-radius:8px;background:#ece6f8;overflow:hidden;display:block}
+#vBar b{display:block;height:100%;width:0;background:#ffc95c}
+#vBox.pop span{animation:pop .4s cubic-bezier(.3,1.7,.5,1)}
 #vehG{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:60vh;overflow:auto;padding:2px}
 #vehG h3{grid-column:1/-1;font-size:14px;margin:8px 0 2px;color:var(--soft)}
 #vehG button{min-height:44px;border-radius:12px;background:#ece6f8;font-size:13px;padding:4px 6px;line-height:1.2;color:var(--soft);box-shadow:inset 0 0 0 2px transparent}
@@ -405,7 +411,7 @@ if(l[3]===4){for(let i=0;i<5;i++){const q=i*PI*.4;hd(new T.SphereGeometry(.07,8,
 const el=document.createElement('div');el.className='tag';a.bub=document.createElement('p');a.bub.hidden=true;a.lab=document.createElement('b');a.emo=document.createElement('em');a.emo.hidden=true;el.append(a.emo,a.bub,a.lab);$('tags').append(el);a.el=el;
 a.free=()=>{scene.remove(root);el.remove()};return a}
 /* ---------- 탈것 ---------- */
-const VT=['굉장해 엄청나','레전더리','스페셜','일반'],VW=[.02,.1,.35];
+const VT=['굉장해 엄청나','레전더리','스페셜','일반'],VW=[.01,.06,.21,.55];
 // [이름, 등급, 모양, 색, 장식]  id는 순서대로 1부터
 const VEH=[
 ['루돌프 썰매',0,'sleigh',0xd93558,'glow'],
@@ -433,15 +439,30 @@ if(deco==='tree')add(new T.ConeGeometry(.35,.9,9),mat(0x3f9b7c),0,seat+.7,-.4,g)
 if(deco==='gift'){add(new T.BoxGeometry(.5,.5,.5),red,0,seat+.3,-.4,g);add(new T.BoxGeometry(.52,.08,.52),gold,0,seat+.3,-.4,g)}
 return{g,seat}}
 const owned=()=>store.get('snow.v.'+acct)||[];
-function vehRender(){const own=owned(),G=$('vehG');$('vInfo').textContent=`보유 ${own.length}/${VEH.length} · 뽑기권 ${gst?gst.t:0}장`;$('vDraw').disabled=!gst||gst.t<1;$('vDraw').textContent=`뽑기 (${gst?gst.t:0}장)`;$('vOff').hidden=!me.vid;
+function vehRender(){const own=owned(),G=$('vehG');$('vInfo').textContent=`보유 ${own.length}/${VEH.length} · 뽑기권 ${gst?gst.t:0}장`;$('vBox').setAttribute('aria-disabled',!gst||gst.t<1);$('vBox').title=`뽑기권 ${gst?gst.t:0}장`;$('vOff').hidden=!me.vid;
 G.replaceChildren(...VT.flatMap((tn,t)=>{const h=document.createElement('h3');h.textContent=`${tn} (${VEH.filter(v=>v[1]===t).length}개)`;
 return[h,...VEH.map((v,i)=>{if(v[1]!==t)return null;const id=i+1,has=own.includes(id),b=document.createElement('button');b.type='button';b.dataset.t=t;b.className=(has?'own':'')+(me.vid===id?' on':'');b.textContent=has?v[0]:'???';b.disabled=!has;b.onclick=()=>{vehEquip(me.vid===id?0:id);vehRender()};return b}).filter(Boolean)]}))}
 function vehEquip(id){me.setVeh(id);net.set({v:id});toast(id?`${VEH[id-1][0]}에 탔어요`:'탈것에서 내렸어요')}
 function vehOpen(){if(!inGame||doorOpen)return;if(panel!=='veh')open('veh');vehRender()}
-function vehDraw(){if(!gst||gst.t<1){toast('뽑기권이 없어요. 선물상자 6개를 모으면 1장을 받아요');return}gst.t--;giftSave();giftHud();const r=Math.random(),t=r<VW[0]?0:r<VW[1]?1:r<VW[2]?2:3,pool=VEH.map((v,i)=>i+1).filter(id=>VEH[id-1][1]===t),id=pool[Math.random()*pool.length|0],own=owned(),fresh=!own.includes(id);
-if(fresh){own.push(id);store.set('snow.v.'+acct,own)}
-$('vRes').textContent=(fresh?'새로 얻었어요! ':'이미 가지고 있어요: ')+`[${VT[t]}] ${VEH[id-1][0]}`;tone(t===0?1046:t===1?880:660,.1,.6);if(t===0)firework();vehRender()}
-$('vDraw').onclick=vehDraw;$('gifts').onclick=()=>vehOpen();$('vOff').onclick=()=>{vehEquip(0);vehRender()};
+// 상자를 누르고 있으면 서서히 열리고, 끝까지 열리면 뽑힌다. 손을 떼면 천천히 되돌아간다
+const VOPEN=2.6;let vP=0,vHeld=false,vLoop=false,vLast=0;
+function rollVeh(){const r=Math.random();if(r>=VW[3])return null;const t=r<VW[0]?0:r<VW[1]?1:r<VW[2]?2:3,pool=VEH.map((v,i)=>i+1).filter(id=>VEH[id-1][1]===t);return{t,id:pool[Math.random()*pool.length|0]}}
+function vBoxPaint(now){const box=$('vBox'),sh=vP>0?Math.sin(now*.06)*vP*7:0;box.style.transform=`translateX(${sh}px) rotate(${sh*.6}deg) scale(${1+vP*.12})`;box.style.boxShadow=`0 6px 0 #6e142699,0 0 ${vP*46}px #ffd27a`;$('vBar').firstChild.style.width=vP*100+'%'}
+function vLoopTick(now){const dt=Math.min(.1,(now-vLast)/1000);vLast=now;vP=vHeld?Math.min(1,vP+dt/VOPEN):Math.max(0,vP-dt*1.4);vBoxPaint(now);
+if(vP>=1){vHeld=false;vP=0;vBoxPaint(now);vLoop=false;vOpenDone();return}
+if(vHeld||vP>0)requestAnimationFrame(vLoopTick);else{vLoop=false;vBoxPaint(now)}}
+function vBoxDown(e){e.preventDefault();if(!gst||gst.t<1){toast('뽑기권이 없어요. 선물상자 6개를 모으면 1장을 받아요');return}
+vHeld=true;if(!vLoop){vLoop=true;vLast=performance.now();requestAnimationFrame(vLoopTick)}}
+function vBoxUp(){vHeld=false}
+function vOpenDone(){gst.t--;giftSave();giftHud();const got=rollVeh(),box=$('vBox');
+box.classList.remove('pop');void box.offsetWidth;box.classList.add('pop');
+if(!got){$('vRes').textContent='꽝이에요. 다음 상자에 도전해 봐요!';tone(300,.06,.3)}
+else{const id=got.id,own=owned(),fresh=!own.includes(id);if(fresh){own.push(id);store.set('snow.v.'+acct,own)}
+$('vRes').textContent=(fresh?'새로 얻었어요! ':'이미 가지고 있어요: ')+`[${VT[got.t]}] ${VEH[id-1][0]}`;tone(got.t===0?1046:got.t===1?880:660,.1,.6);if(got.t<=1)firework()}
+vehRender()}
+const vb=$('vBox');vb.addEventListener('pointerdown',vBoxDown);vb.addEventListener('pointerup',vBoxUp);vb.addEventListener('pointerleave',vBoxUp);vb.addEventListener('pointercancel',vBoxUp);
+vb.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();vBoxDown(e)}});vb.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')vBoxUp()});
+$('gifts').onclick=()=>vehOpen();$('vOff').onclick=()=>{vehEquip(0);vehRender()};
 
 const DUR={wave:2.2,dance:9,bow:1.7,sit:1e9,jump:.65,five:1.5,cheer:3.2};
 function pose(a,dt,t,moving){a.at+=dt;let y=0,tz=0,tx=0,sq=1,ry=0,L=-1.05,R=1.05,hx=0;const k=a.act,s=a.at;if(k&&s>DUR[k])a.act=null;
