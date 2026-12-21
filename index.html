@@ -85,7 +85,7 @@ body.calm #top,body.calm #bar,body.calm #tags,body.calm #stick,body.calm #near{v
 <div id="stick" hidden aria-hidden="true"><i></i></div>
 <button id="near" hidden></button>
 <section class="sheet" id="play" hidden aria-label="놀기"><div id="acts"></div></section>
-<section class="sheet" id="veh" hidden aria-label="탈것"><div id="vehTop"><b id="vInfo"></b><span><button id="vOff" hidden>내리기</button></span></div><div id="vBox" role="button" tabindex="0" aria-label="크리스마스 상자, 누르고 있으면 열려요"><span>🎁</span><i id="vBar"><b></b></i></div><p id="vRes"></p><div id="vehG"></div><p class="hint">뽑기권은 선물상자 6개를 모으면 1장 생겨요. 선물상자는 모은 뒤 1시간 30분마다 다시 나와요.<br>확률: 굉장해 엄청나 2% (1개) · 레전더리 8% (5개) · 스페셜 25% (10개) · 일반 65% (15개)</p></section>
+<section class="sheet" id="veh" hidden aria-label="탈것"><div id="vehTop"><b id="vInfo"></b><span><button id="vOff" hidden>내리기</button></span></div><div id="vBox" role="button" tabindex="0" aria-label="크리스마스 상자, 누르고 있으면 열려요"><span>🎁</span><i id="vBar"><b></b></i></div><p id="vRes"></p><div id="vehG"></div><p class="hint">뽑기권은 선물상자 6개를 모으면 1장 생겨요. 선물상자는 모은 뒤 1시간 30분마다 다시 나와요.<br>확률: 굉장해 엄청나 1% (1개) · 레전더리 8% (5개) · 스페셜 25% (20개) · 일반 66% (15개)</p></section>
 <section class="sheet" id="chat" hidden aria-label="메시지">
   <ul id="log" aria-live="polite"><li class="sys">들어온 뒤에 오간 메시지가 여기에 보여요.</li></ul>
   <form class="say" id="sayForm"><input type="text" id="say" maxlength="80" autocomplete="off" aria-label="메시지" placeholder="한마디 (개인정보는 적지 마세요)"><button class="go">보내기</button></form>
@@ -411,13 +411,14 @@ if(l[3]===4){for(let i=0;i<5;i++){const q=i*PI*.4;hd(new T.SphereGeometry(.07,8,
 const el=document.createElement('div');el.className='tag';a.bub=document.createElement('p');a.bub.hidden=true;a.lab=document.createElement('b');a.emo=document.createElement('em');a.emo.hidden=true;el.append(a.emo,a.bub,a.lab);$('tags').append(el);a.el=el;
 a.free=()=>{scene.remove(root);el.remove()};return a}
 /* ---------- 탈것 ---------- */
-const VT=['굉장해 엄청나','레전더리','스페셜','일반'],VW=[.02,.1,.35,1];
+const VT=['굉장해 엄청나','레전더리','스페셜','일반'],VW=[.01,.09,.34,1];
 // [이름, 등급, 모양, 색, 장식]  id는 순서대로 1부터
 const VEH=[
 ['루돌프 썰매',0,'joker',0x6c5bc4,'glow'],
 ['루돌프',1,'deer',0x9a6a45,'glow'],['황금 순록',1,'deer',0xf2bd4b,'star'],['북극곰 썰매',1,'bear',0xfafaff,'bell'],['펭귄 썰매',1,'penguin',0x2c2450,'wing'],['천사 썰매',1,'sled',0xfff6ea,'wing'],
 ['산타 썰매',2,'sleigh',0xd93558,'bell'],['캔디케인 썰매',2,'sled',0xffffff,'candy'],['선물 수레',2,'cart',0xd93558,'gift'],['트리 수레',2,'cart',0x3f9b7c,'tree'],['스노우모빌',2,'car',0xf08a3c,'bell'],['엘프 자전거',2,'bike',0x3f9b7c,'bell'],['진저 마차',2,'cart',0xa86b3c,'candy'],['오로라 썰매',2,'sled',0x6c5bc4,'glow'],['방울 썰매',2,'sled',0xf2bd4b,'bell'],['눈사람 자동차',2,'car',0x4f8fd9,'star'],
-['빨간 눈썰매',3,'sled',0xd93558,''],['파란 눈썰매',3,'sled',0x4f8fd9,''],['초록 눈썰매',3,'sled',0x3f9b7c,''],['노란 눈썰매',3,'sled',0xf2bd4b,''],['나무 썰매',3,'sled',0x9a6a45,''],['작은 썰매',3,'sled',0xf08fb4,''],['선물 상자 수레',3,'cart',0xffc95c,''],['양말 수레',3,'cart',0xf08fb4,''],['캐롤 수레',3,'cart',0x6c5bc4,''],['장난감 자동차',3,'car',0xf2bd4b,''],['빨간 자전거',3,'bike',0xd93558,''],['파란 자전거',3,'bike',0x4f8fd9,''],['기차 수레',3,'cart',0x3f9b7c,''],['쿠키 썰매',3,'sled',0xffb36b,''],['젤리 썰매',3,'sled',0xff6f8f,'']];
+['빨간 눈썰매',3,'sled',0xd93558,''],['파란 눈썰매',3,'sled',0x4f8fd9,''],['초록 눈썰매',3,'sled',0x3f9b7c,''],['노란 눈썰매',3,'sled',0xf2bd4b,''],['나무 썰매',3,'sled',0x9a6a45,''],['작은 썰매',3,'sled',0xf08fb4,''],['선물 상자 수레',3,'cart',0xffc95c,''],['양말 수레',3,'cart',0xf08fb4,''],['캐롤 수레',3,'cart',0x6c5bc4,''],['장난감 자동차',3,'car',0xf2bd4b,''],['빨간 자전거',3,'bike',0xd93558,''],['파란 자전거',3,'bike',0x4f8fd9,''],['기차 수레',3,'cart',0x3f9b7c,''],['쿠키 썰매',3,'sled',0xffb36b,''],['젤리 썰매',3,'sled',0xff6f8f,''],
+['크리스마스 케이크 수레',2,'cart',0xffe9e0,'tree'],['눈꽃 썰매',2,'sled',0x9fd8ff,'glow'],['종소리 썰매',2,'sleigh',0xf2bd4b,'bell'],['자이언트 양말 수레',2,'cart',0xd93558,'candy'],['곰돌이 자전거',2,'bike',0xa86b3c,'bell'],['산타 트럭',2,'car',0xd93558,'gift'],['얼음 왕관 썰매',2,'sled',0x9fe6ff,'star'],['펭귄 자전거',2,'bike',0x2c2450,'wing'],['눈덩이 탱크',2,'car',0xffffff,'bell'],['로켓 산타 썰매',2,'sleigh',0x6c5bc4,'glow']];
 // 탈것 하나를 만든다. seat은 눈사람이 앉는 높이
 function vehMesh(id){const[,,kind,col,deco]=VEH[id-1],g=new T.Group(),c=mat(col),dark=mat(0x2c2450,{roughness:.4}),gold=mat(0xffc95c,{metalness:.5,roughness:.3}),w=mat(0xffffff),red=mat(0xd93558),glow=mat(0xff3b5c,{emissive:0xff3b5c,emissiveIntensity:1.4});
 let seat=.4;
