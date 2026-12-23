@@ -267,7 +267,7 @@ catch(e){$('loadmsg').textContent='이 브라우저에서는 3D(WebGL)를 쓸 �
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
 renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
-const scene=new T.Scene();scene.fog=new T.Fog(0x55589c,36,120);
+const scene=new T.Scene();scene.fog=new T.Fog(0x3d3470,60,200);
 const cam=new T.PerspectiveCamera(50,1,.1,400);
 scene.add(new T.HemisphereLight(0xc5ccff,0x6a5a96,.7));
 const moon=new T.DirectionalLight(0xc3ccff,.55);moon.position.set(-24,38,20);moon.castShadow=true;
@@ -282,19 +282,41 @@ const add=(geo,m,x=0,y=0,z=0,par=scene,sh=true)=>{const o=new T.Mesh(geo,m);o.po
 const glow=(c,s,x,y,z,o=.8,par=scene)=>{const p=new T.Sprite(new T.SpriteMaterial({map:glowT,color:c,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:o,fog:false}));p.scale.setScalar(s);p.position.set(x,y,z);par.add(p);return p};
 const pool=(c,s,x,z,o)=>{const m=new T.Mesh(new T.PlaneGeometry(s,s),new T.MeshBasicMaterial({map:glowT,color:c,blending:T.AdditiveBlending,transparent:true,opacity:o*.7,depthWrite:false}));m.rotation.x=-PI/2;m.position.set(x,.04,z);scene.add(m);return m};
 const solids=[];const solid=(x,z,r)=>solids.push({x,z,r});
-const WORLD=32;
+const WORLD=60;
 const ground=(x,z)=>{const d=Math.hypot(x,z),k=clamp((d-34)/40,0,1),a=Math.atan2(z,x);return k*k*(13+6*Math.sin(a*3+1)+4*Math.sin(a*7))+(d>34?Math.sin(x*.3)*Math.cos(z*.27)*.5*k*3:0)};
 
 // 하늘
 add(new T.SphereGeometry(200,24,16),new T.MeshBasicMaterial({side:T.BackSide,fog:false,map:tex(8,256,(g,w,h)=>{const r=g.createLinearGradient(0,0,0,h);[[0,'#141a4a'],[.3,'#2d3279'],[.44,'#6a62a8'],[.51,'#b98cb8'],[1,'#55589c']].forEach(s=>r.addColorStop(...s));g.fillStyle=r;g.fillRect(0,0,w,h)})}),0,0,0,scene,false);
-{const p=[];for(let i=0;i<500;i++){const a=sr(0,PI*2),e=sr(.22,1.4);p.push(Math.cos(a)*Math.cos(e)*190,Math.sin(e)*190,Math.sin(a)*Math.cos(e)*190)}
+{const p=[];for(let i=0;i<500;i++){const a=sr(0,PI*2),e=sr(.22,1.4);p.push(Math.cos(a)*Math.cos(e)*260,Math.sin(e)*260,Math.sin(a)*Math.cos(e)*260)}
 const g=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(p,3));scene.add(new T.Points(g,new T.PointsMaterial({color:0xffffff,size:1.7,sizeAttenuation:false,fog:false,transparent:true,opacity:.85})))}
 add(new T.SphereGeometry(7,24,16),new T.MeshBasicMaterial({color:0xfff3d6,fog:false}),-70,78,-130,scene,false);glow(0xfff0cc,60,-70,78,-130,.45);
 
 // 땅
-{const g=new T.PlaneGeometry(190,190,110,110);g.rotateX(-PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,ground(p.getX(i),p.getZ(i)));g.computeVertexNormals();
+{const g=new T.PlaneGeometry(260,260,150,150);g.rotateX(-PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,ground(p.getX(i),p.getZ(i)));g.computeVertexNormals();
 const t=tex(512,512,(c)=>{c.fillStyle='#e9ebff';c.fillRect(0,0,512,512);for(let i=0;i<1500;i++){c.fillStyle=`rgba(${sr()>.5?'255,255,255':'176,180,232'},${sr(.05,.3)})`;c.beginPath();c.ellipse(sr(0,512),sr(0,512),sr(1,9),sr(1,5),sr(0,3),0,7);c.fill()}});
-t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(14,14);t.anisotropy=4;add(g,new T.MeshStandardMaterial({map:t,color:0xc4c9ec,roughness:.95})).castShadow=false}
+t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(20,20);t.anisotropy=4;add(g,new T.MeshStandardMaterial({map:t,color:0xc4c9ec,roughness:.95})).castShadow=false}
+
+
+// 일본풍 장식: 도리이, 석등, 오층탑 느낌의 탑, 벚나무. 크리스마스 나무와 눈은 그대로 둔다
+{const red=mat(0xc8322b,{roughness:.6}),dark=mat(0x23203a,{roughness:.5}),stone=mat(0x9c9aa8,{roughness:.9}),sak=mat(0xffb7d5,{roughness:.8}),wood=mat(0x6b4a33,{roughness:.9}),warm=mat(0xffd9a0,{emissive:0xffb060,emissiveIntensity:1.5,roughness:.4});
+const at=(x,z,parent)=>{const y=ground(x,z);return{x,y,z,parent}};
+// 도리이 (입구)
+{const x=0,z=-42,g=new T.Group();g.position.set(x,ground(x,z),z);scene.add(g);
+[-1,1].forEach(k=>add(new T.CylinderGeometry(.24,.28,5.4,10),red,k*2.5,2.7,0,g));
+add(new T.BoxGeometry(6.8,.42,.8),dark,0,5.5,0,g);add(new T.BoxGeometry(5.6,.42,.6),red,0,4.55,0,g);solid(x,z,2.4)}
+// 석등 (길 옆)
+for(let i=0;i<6;i++){const a=i/6*PI*2+.4,x=Math.cos(a)*16,z=Math.sin(a)*16,g=new T.Group();g.position.set(x,ground(x,z),z);scene.add(g);
+add(new T.CylinderGeometry(.5,.6,.5,8),stone,0,.25,0,g);add(new T.CylinderGeometry(.18,.22,1.2,8),stone,0,1.1,0,g);
+add(new T.BoxGeometry(.9,.7,.9),warm,0,2.0,0,g);add(new T.ConeGeometry(.8,.5,4),dark,0,2.6,0,g).rotation.y=PI/4;solid(x,z,.6)}
+// 오층탑 느낌의 탑 (북쪽)
+{const x=-34,z=-18,g=new T.Group();g.position.set(x,ground(x,z),z);scene.add(g);
+for(let i=0;i<3;i++){const w=3.4-i*.9,y=.8+i*2.1;add(new T.BoxGeometry(w,1.4,w),i%2?red:mat(0xf2e8d0,{roughness:.7}),0,y,0,g);add(new T.ConeGeometry(w*.9,1,4),dark,0,y+1.1,0,g).rotation.y=PI/4}
+add(new T.CylinderGeometry(.12,.12,1.6,6),dark,0,7.3,0,g);solid(x,z,1.8)}
+// 벚나무 (숲길 곳곳)
+for(let i=0;i<9;i++){const a=i/9*PI*2+.9+sr(-.2,.2),r=sr(30,52),x=Math.cos(a)*r,z=Math.sin(a)*r,g=new T.Group();g.position.set(x,ground(x,z),z);scene.add(g);
+add(new T.CylinderGeometry(.22,.32,3,7),wood,0,1.5,0,g);
+for(let k=0;k<4;k++)add(new T.SphereGeometry(sr(1.1,1.6),10,8),sak,sr(-.9,.9),3.4+sr(0,1.2),sr(-.9,.9),g);solid(x,z,.5)}
+}
 
 // 큰 트리
 const TREE_H=18,treeR=y=>7*Math.pow(clamp(1-(y-1.6)/TREE_H,0,1),.88);
@@ -327,7 +349,7 @@ solid(0,0,9.3);pool(0xffa35e,44,0,0,.5);scene.userData.tree=tr}
 
 // 가로등과 줄전구
 const lampXZ=[];
-for(let i=0;i<10;i++){const a=i*PI/5+.31,x=Math.cos(a)*24,z=Math.sin(a)*24;lampXZ.push([x,z]);solid(x,z,.5);const m=mat(0x33264a,{roughness:.5});
+for(let i=0;i<10;i++){const a=i*PI/5+.31,x=Math.cos(a)*44,z=Math.sin(a)*44;lampXZ.push([x,z]);solid(x,z,.5);const m=mat(0x33264a,{roughness:.5});
 add(new T.CylinderGeometry(.3,.42,.6,8),m,x,.3,z);add(new T.CylinderGeometry(.09,.13,4.6,8),m,x,2.6,z);add(new T.CylinderGeometry(.34,.24,.75,6),new T.MeshBasicMaterial({color:0xffe2a0}),x,5.2,z,scene,false);add(new T.ConeGeometry(.55,.45,6),m,x,5.8,z);add(new T.SphereGeometry(.36,10,6,0,7,0,PI/2),mat(0xffffff),x,5.85,z).scale.y=.7;
 glow(0xffb75e,4.6,x,5.2,z,.75);pool(0xffa04e,12,x,z,.42);
 const wr=add(new T.TorusGeometry(.42,.1,6,16),mat(0x2f6b50),x*.985,4.1,z*.985);wr.lookAt(0,4.1,0);add(new T.SphereGeometry(.12,8,6),mat(0xe2395c),x*.975,3.72,z*.975)}
@@ -336,7 +358,7 @@ const m=new T.PointsMaterial({map:glowT,color:0xffcb85,size:1,transparent:true,d
 scene.add(new T.LineSegments(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(w,3)),new T.LineBasicMaterial({color:0x33264a})))}
 
 // 숲
-{const spots=[];for(let i=0;i<130;i++){const a=sr(0,PI*2),r=sr(47,80);spots.push([Math.cos(a)*r,Math.sin(a)*r,sr(1,2.1)])}
+{const spots=[];for(let i=0;i<130;i++){const a=sr(0,PI*2),r=sr(64,110);spots.push([Math.cos(a)*r,Math.sin(a)*r,sr(1,2.1)])}
 for(let i=0;i<18;i++){const a=i/18*PI*2+.18,r=sr(35,37);spots.push([Math.cos(a)*r,Math.sin(a)*r,sr(.7,1)])}
 const d=new T.Object3D(),lay=(g,m,y)=>{const n=new T.InstancedMesh(g,m,spots.length);spots.forEach(([x,z,s],i)=>{d.position.set(x,ground(x,z)+y*s,z);d.rotation.y=i;d.scale.setScalar(s);d.updateMatrix();n.setMatrixAt(i,d.matrix)});scene.add(n)};
 lay(new T.CylinderGeometry(.25,.35,1.4,6),mat(0x493247),.6);
@@ -423,7 +445,7 @@ const VEH=[
 ['크리스마스 케이크 수레',2,'cart',0xffe9e0,'tree'],['눈꽃 썰매',2,'sled',0x9fd8ff,'glow'],['종소리 썰매',2,'sleigh',0xf2bd4b,'bell'],['자이언트 양말 수레',2,'cart',0xd93558,'candy'],['곰돌이 자전거',2,'bike',0xa86b3c,'bell'],['산타 트럭',2,'car',0xd93558,'gift'],['얼음 왕관 썰매',2,'sled',0x9fe6ff,'star'],['펭귄 자전거',2,'bike',0x2c2450,'wing'],['눈덩이 탱크',2,'car',0xffffff,'bell'],['로켓 산타 썰매',2,'sleigh',0x6c5bc4,'glow']];
 const vStar=(R,r)=>{const s=new T.Shape();for(let i=0;i<10;i++){const a=i*PI/5+PI/2,q=i%2?r:R;s[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}s.closePath();return new T.ExtrudeGeometry(s,{depth:R*.28,bevelEnabled:true,bevelSize:R*.08,bevelThickness:R*.08,bevelSegments:2}).center()};
 // 탈것 하나를 만든다. seat은 눈사람이 앉는 높이
-function vehMesh(id){const[,,kind,col,deco]=VEH[id-1],g=new T.Group(),c=mat(col),dark=mat(0x2c2450,{roughness:.4}),gold=mat(0xffc95c,{metalness:.5,roughness:.3}),w=mat(0xffffff),red=mat(0xd93558),glow=mat(0xff3b5c,{emissive:0xff3b5c,emissiveIntensity:1.4});
+function vehMesh(id){const[,,kind,col,deco]=VEH[id-1],TIER=VEH[id-1][1],g=new T.Group(),c=TIER===1?mat(col,{metalness:.55,roughness:.22,emissive:0x3a2600,emissiveIntensity:.4}):mat(col),dark=mat(0x2c2450,{roughness:.4}),gold=mat(0xffc95c,{metalness:.5,roughness:.3}),w=mat(0xffffff),red=mat(0xd93558),glow=mat(0xff3b5c,{emissive:0xff3b5c,emissiveIntensity:1.4});
 let seat=.4;
 if(kind==='sled'){add(new T.BoxGeometry(1.1,.12,1.5),c,0,.3,0,g);[-1,1].forEach(k=>add(new T.BoxGeometry(.09,.09,1.8),dark,k*.42,.12,0,g));seat=.38}
 if(kind==='joker'){add(new T.BoxGeometry(1.3,.5,1.7),c,0,.5,0,g);add(new T.BoxGeometry(1.36,.07,1.76),gold,0,.78,0,g);[-1,1].forEach(k=>add(new T.BoxGeometry(.1,.1,2.1),dark,k*.7,.13,0,g));seat=.82;
@@ -457,13 +479,13 @@ if(deco==='star')add(vStar(.3,.13),gold,0,seat+.9,0,g);
 if(deco==='tree')add(new T.ConeGeometry(.35,.9,9),mat(0x3f9b7c),0,seat+.7,-.4,g);
 if(deco==='gift'){add(new T.BoxGeometry(.5,.5,.5),red,0,seat+.3,-.4,g);add(new T.BoxGeometry(.52,.08,.52),gold,0,seat+.3,-.4,g)}
 // 높은 등급: 금빛 테두리, 반짝이는 전구 줄을 더한다 (일반 등급은 기본 모양)
-const tier=VEH[id-1][1];
-if(tier<=2){const gold2=mat(0xffc95c,{metalness:.8,roughness:.2});
-  const n=tier===2?12:18,cols=[0xff4d6d,0xffd166,0x7cf0ff,0x9bff7c];
+if(TIER<=2){const gold2=mat(0xffc95c,{metalness:.8,roughness:.2});
+  const n=TIER===2?12:18,cols=[0xff4d6d,0xffd166,0x7cf0ff,0x9bff7c];
   for(let i=0;i<n;i++){const q=i/n*PI*2,bm=mat(cols[i%4],{emissive:cols[i%4],emissiveIntensity:1.3,roughness:.3});add(new T.SphereGeometry(.05,8,6),bm,Math.cos(q)*.82,seat+.02,Math.sin(q)*1.05,g,false)}
   [-1,1].forEach(k=>add(new T.BoxGeometry(.05,.05,2.1),gold2,k*.8,seat+.04,0,g));
 }
-if(tier===0){const sm=mat(0xffe27a,{emissive:0xffc95c,emissiveIntensity:1.6,metalness:.6,roughness:.2});
+if(TIER===1){const gl=mat(0xffd36b,{metalness:.9,roughness:.18,emissive:0xffb020,emissiveIntensity:.9});const ring=add(new T.TorusGeometry(1.05,.06,8,32),gl,0,seat-.05,0,g);ring.rotation.x=PI/2}
+if(TIER===0){const sm=mat(0xffe27a,{emissive:0xffc95c,emissiveIntensity:1.6,metalness:.6,roughness:.2});
   for(let i=0;i<6;i++){const q=i/6*PI*2,st=add(vStar(.14,.06),sm,Math.cos(q)*1.3,seat+1.7+Math.sin(q*2)*.12,Math.sin(q)*1.3,g,false);st.rotation.y=q}
 }
 return{g,seat}}
