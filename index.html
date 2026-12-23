@@ -318,6 +318,27 @@ add(new T.CylinderGeometry(.22,.32,3,7),wood,0,1.5,0,g);
 for(let k=0;k<4;k++)add(new T.SphereGeometry(sr(1.1,1.6),10,8),sak,sr(-.9,.9),3.4+sr(0,1.2),sr(-.9,.9),g);solid(x,z,.5)}
 }
 
+// 마을 장식 추가: 일본식 집, 대나무숲, 빨간 초롱, 도리이 추가
+{const wall=mat(0xf4ecdc,{roughness:.8}),tile=mat(0x3a3650,{roughness:.6}),red2=mat(0xc8322b,{roughness:.6}),bam=mat(0x7bb26a,{roughness:.7}),lantern=mat(0xff4a3d,{emissive:0xff3020,emissiveIntensity:1.6,roughness:.4});
+// 일본식 집 (흰 벽, 검은 기와지붕)
+const house=(x,z,ry)=>{const g=new T.Group();g.position.set(x,ground(x,z),z);g.rotation.y=ry;scene.add(g);
+  add(new T.BoxGeometry(3.4,2.2,2.8),wall,0,1.1,0,g);
+  add(new T.BoxGeometry(4.6,.35,4.0),tile,0,2.45,0,g);
+  add(new T.BoxGeometry(3.2,.3,2.6),tile,0,2.9,0,g);
+  add(new T.BoxGeometry(.9,1.4,.08),mat(0x6b4a33,{roughness:.9}),0,.7,1.42,g);
+  solid(x,z,2.2)};
+house(-22,-30,.5);house(-30,-40,-.3);house(24,-34,-.6);house(38,-14,.2);house(-44,8,.9);
+// 대나무숲 (작은 무리 4개)
+for(let i=0;i<4;i++){const a=i/4*PI*2+1.1,r=sr(36,46),x=Math.cos(a)*r,z=Math.sin(a)*r;
+  for(let k=0;k<7;k++){const bx=x+sr(-1.8,1.8),bz=z+sr(-1.8,1.8),h=sr(6,9);add(new T.CylinderGeometry(.13,.16,h,6),bam,bx,ground(bx,bz)+h/2,bz)}
+  solid(x,z,1.6)}
+// 빨간 초롱 (가로등 위에 하나씩)
+// 도리이 추가 (길목)
+[[28,20],[-38,-6]].forEach(([x,z])=>{const g=new T.Group();g.position.set(x,ground(x,z),z);scene.add(g);
+  [-1,1].forEach(k=>add(new T.CylinderGeometry(.24,.28,5.4,10),red2,k*2.5,2.7,0,g));
+  add(new T.BoxGeometry(6.8,.42,.8),mat(0x23203a,{roughness:.5}),0,5.5,0,g);add(new T.BoxGeometry(5.6,.42,.6),red2,0,4.55,0,g);solid(x,z,2.4)});
+}
+
 // 큰 트리
 const TREE_H=18,treeR=y=>7*Math.pow(clamp(1-(y-1.6)/TREE_H,0,1),.88);
 const twinkles=[],twPts=[];
@@ -353,6 +374,7 @@ for(let i=0;i<10;i++){const a=i*PI/5+.31,x=Math.cos(a)*44,z=Math.sin(a)*44;lampX
 add(new T.CylinderGeometry(.3,.42,.6,8),m,x,.3,z);add(new T.CylinderGeometry(.09,.13,4.6,8),m,x,2.6,z);add(new T.CylinderGeometry(.34,.24,.75,6),new T.MeshBasicMaterial({color:0xffe2a0}),x,5.2,z,scene,false);add(new T.ConeGeometry(.55,.45,6),m,x,5.8,z);add(new T.SphereGeometry(.36,10,6,0,7,0,PI/2),mat(0xffffff),x,5.85,z).scale.y=.7;
 glow(0xffb75e,4.6,x,5.2,z,.75);pool(0xffa04e,12,x,z,.42);
 const wr=add(new T.TorusGeometry(.42,.1,6,16),mat(0x2f6b50),x*.985,4.1,z*.985);wr.lookAt(0,4.1,0);add(new T.SphereGeometry(.12,8,6),mat(0xe2395c),x*.975,3.72,z*.975)}
+{const lantern=mat(0xff4a3d,{emissive:0xff3020,emissiveIntensity:1.6,roughness:.4});lampXZ.forEach(([x,z])=>{const l=add(new T.SphereGeometry(.42,12,10),lantern,x,6.3,z,scene,false);l.scale.set(.85,1.15,.85)})}
 {const p=[],w=[];lampXZ.forEach(([x,z],i)=>{const[x2,z2]=lampXZ[(i+1)%10];let q=null;for(let k=0;k<=14;k++){const t=k/14,P=[x+(x2-x)*t,5.5-Math.sin(t*PI)*1.3,z+(z2-z)*t];if(k&&k<14)p.push(...P);if(q)w.push(...q,...P);q=P}});
 const m=new T.PointsMaterial({map:glowT,color:0xffcb85,size:1,transparent:true,depthWrite:false,blending:T.AdditiveBlending});scene.add(new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(p,3)),m));
 scene.add(new T.LineSegments(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(w,3)),new T.LineBasicMaterial({color:0x33264a})))}
