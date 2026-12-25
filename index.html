@@ -82,8 +82,19 @@ input[type=text]{width:100%;height:48px;border:2px solid var(--line);border-radi
 #who ul{list-style:none;margin:8px 0 0;padding:0;max-height:34vh;overflow:auto}#who li{padding:8px 4px;border-top:1px solid var(--line);overflow-wrap:anywhere}
 h2{font-size:21px}
 body.calm #top,body.calm #bar,body.calm #tags,body.calm #stick,body.calm #near{visibility:hidden}
+#inside{position:fixed;inset:0;z-index:30;background:#1f150d;display:grid;place-items:center;overflow:hidden}
+#inside[hidden]{display:none}
+#insideSvg{position:absolute;inset:0}
+#insideSvg svg{width:100%;height:100%}
+#insideTitle{position:absolute;left:50%;top:calc(14px + var(--st));transform:translateX(-50%);background:#fff7e4ee;color:var(--ink);font-weight:700;padding:8px 18px;border-radius:99px;border:2px solid var(--ink);white-space:nowrap;font-size:15px}
+#leave{position:absolute;right:14px;bottom:calc(16px + var(--sb));min-height:48px;padding:0 22px;border-radius:99px;background:var(--berry);color:#fff;font-weight:700;font-size:16px;border:2px solid var(--ink);box-shadow:0 4px 0 #1f150d}
+.flame{animation:flick 1.4s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes flick{0%{transform:scale(1,1) translateY(0)}100%{transform:scale(.92,1.08) translateY(-3px)}}
+.twinkle{animation:tw 2.4s ease-in-out infinite alternate}
+@keyframes tw{0%{opacity:.35}100%{opacity:1}}
 </style>
 <div id="stick" hidden aria-hidden="true"><i></i></div>
+<div id="inside" hidden><div id="insideSvg"></div><div id="insideTitle"></div><button id="leave">나가기</button></div>
 <button id="near" hidden></button>
 <section class="sheet" id="play" hidden aria-label="놀기"><div id="acts"></div></section>
 <section class="sheet" id="veh" hidden aria-label="탈것"><div id="vehTop"><b id="vInfo"></b><span><button id="vOff" hidden>내리기</button></span></div><div id="vBox" role="button" tabindex="0" aria-label="크리스마스 상자, 누르고 있으면 열려요"><span>🎁</span><i id="vBar"><b></b></i></div><p id="vRes"></p><div id="vehG"></div><p class="hint">뽑기권은 선물상자 6개를 모으면 1장 생겨요. 선물상자는 모은 뒤 1시간 30분마다 다시 나와요.<br>확률: 굉장해 엄청나 1% (1개) · 레전더리 8% (5개) · 스페셜 25% (20개) · 일반 66% (15개)</p></section>
@@ -611,7 +622,7 @@ const first=!inGame;inGame=true;if(first){tDist=9;tPitch=.36}
 if(first||code!==roomSel)go(code);else net.set(pub());if(first)toast('선물 6개가 마을 곳곳에 숨어 있어요')}
 $('meBtn').onclick=()=>{open(null);doorOpen=true;$('door').hidden=false;$('doorT').textContent='내 눈사람';$('enter').textContent='이대로 놀기';friend=!!roomSel;if(roomSel)$('code').value=roomSel;me.r=yaw;drawDoor()};
 
-$('exit').onclick=()=>{open(null);inGame=false;doorOpen=true;target=null;me.act=null;me.setVeh(0);keys.clear();net.leave();dropAll();msgs=[];net.state={};roomSel='';try{location.hash='#plaza'}catch{}
+$('exit').onclick=()=>{open(null);inGame=false;doorOpen=true;target=null;me.act=null;me.setVeh(0);keys.clear();net.leave();inside=false;$('inside').hidden=true;dropAll();msgs=[];net.state={};roomSel='';try{location.hash='#plaza'}catch{}
 $('top').hidden=$('bar').hidden=$('stick').hidden=$('fab').hidden=$('dash').hidden=$('fpBtn').hidden=true;dash=false;setFP(false);$('dash').classList.remove('on');$('door').hidden=false;$('doorT').textContent='눈송이 마을';$('enter').textContent='마을로 들어가기';me.x=spawn;me.z=18;me.vx=me.vz=0;drawDoor();toast('마을에서 나왔어요')};
 
 /* ---------- 다른 사람 ---------- */
@@ -660,7 +671,107 @@ function setFP(on){fp=on;fpP=0;const b=$('fpBtn');try{b.classList.toggle('on',on
 $('fpBtn').onclick=()=>setFP(!fp);
 let dash=false;$('dash').onclick=()=>{dash=!dash;$('dash').classList.toggle('on',dash);$('dash').setAttribute('aria-pressed',dash);toast(dash?'빨리 걸어요':'기본 속도로 돌아왔어요')};
 let near=null;const five=()=>{if(!near)return;const o=near;me.r=Math.atan2(o.x-me.x,o.z-me.z);act('five',o.id);o.act='five';o.at=0;hearts(me,o);tone(784,.1)};
-$('near').onclick=five;
+/* ---------- 집 안으로 들어가기 ---------- */
+const HOUSES=[[-22,-30],[-30,-40],[24,-34],[38,-14],[-44,8]];
+const HOUSE_NAMES=['빵 굽는 집','털모자 집','별빛 집','편지 집','시계 집'];
+let inside=false,hNear=-1,roomIdx=-1;
+function roomSVG(seed){
+  let k=seed*9301+49297;const rnd=()=>{k=(k*9301+49297)%233280;return k/233280};
+  let s='';
+  s+=`<defs>
+   <linearGradient id="rwall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9cfa2"/><stop offset="1" stop-color="#d5b07a"/></linearGradient>
+   <linearGradient id="rfloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6a3e"/><stop offset="1" stop-color="#7a4f2b"/></linearGradient>
+   <linearGradient id="rwood" x1="0" x2="1"><stop offset="0" stop-color="#8a5a34"/><stop offset=".5" stop-color="#6d4122"/><stop offset="1" stop-color="#4f2c16"/></linearGradient>
+   <linearGradient id="rnight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3a6b"/><stop offset="1" stop-color="#6b7bb0"/></linearGradient>
+   <radialGradient id="rlamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe2a0" stop-opacity=".85"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/></radialGradient>
+   <radialGradient id="rfire" cx=".5" cy=".6" r=".5"><stop offset="0" stop-color="#ffb35c" stop-opacity=".7"/><stop offset="1" stop-color="#ffb35c" stop-opacity="0"/></radialGradient>
+   <pattern id="rpaper" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M20 6 L34 20 L20 34 L6 20Z" fill="none" stroke="#c49a62" stroke-opacity=".35" stroke-width="2"/></pattern>
+   <pattern id="rplank" width="160" height="60" patternUnits="userSpaceOnUse"><path d="M0 0 H160 M0 30 H160" stroke="#5a3a20" stroke-opacity=".35" stroke-width="2"/><path d="M80 0 V30 M40 30 V60 M120 30 V60" stroke="#5a3a20" stroke-opacity=".25" stroke-width="2"/></pattern>
+   <pattern id="rrug" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#8f3b35"/><circle cx="30" cy="30" r="10" fill="none" stroke="#f2c46b" stroke-width="3"/><path d="M0 0 L60 60 M60 0 L0 60" stroke="#2f6f6b" stroke-width="2" opacity=".5"/></pattern>
+  </defs>`;
+  // 벽과 바닥
+  s+=`<rect width="1600" height="580" fill="url(#rwall)"/><rect width="1600" height="580" fill="url(#rpaper)"/>`;
+  s+=`<rect y="0" width="1600" height="56" fill="url(#rwood)"/>`;
+  for(let i=0;i<8;i++) s+=`<rect x="${i*210}" y="0" width="10" height="56" fill="#3b2719" opacity=".5"/>`;
+  s+=`<rect y="470" width="1600" height="110" fill="url(#rwood)" opacity=".9"/><rect y="470" width="1600" height="8" fill="#3b2719" opacity=".6"/>`;
+  s+=`<rect y="580" width="1600" height="320" fill="url(#rfloor)"/><rect y="580" width="1600" height="320" fill="url(#rplank)"/>`;
+  // 창문 (밤하늘, 눈, 달)
+  s+=`<g><rect x="1000" y="120" width="250" height="290" fill="#3b2719"/><rect x="1012" y="132" width="226" height="266" fill="url(#rnight)"/>
+   <circle cx="1160" cy="200" r="26" fill="#fff8d6"/><circle cx="1170" cy="194" r="22" fill="#6b7bb0" opacity=".35"/>`;
+  for(let i=0;i<26;i++) s+=`<circle class="twinkle" cx="${1020+rnd()*210}" cy="${140+rnd()*160}" r="${1+rnd()*2}" fill="#fff" style="animation-delay:${-rnd()*2}s"/>`;
+  s+=`<path d="M1012 380 Q1080 340 1140 370 T1238 360 V398 H1012Z" fill="#fffdf4" opacity=".9"/>`;
+  s+=`<path d="M1124 132 V398 M1012 265 H1238" stroke="#3b2719" stroke-width="10"/></g>`;
+  // 커튼
+  s+=`<path d="M958 110 Q990 260 966 420 L1010 420 Q1000 260 1020 110Z" fill="#2f6f6b" opacity=".95"/><path d="M1248 110 Q1220 260 1244 420 L1290 420 Q1282 260 1300 110Z" fill="#2f6f6b" opacity=".95"/>`;
+  s+=`<rect x="940" y="104" width="380" height="14" rx="7" fill="#6d4122"/>`;
+  // 벽난로
+  s+=`<rect x="170" y="250" width="330" height="330" fill="#a8866a" stroke="#3b2719" stroke-width="6"/>`;
+  s+=`<rect x="150" y="236" width="370" height="30" fill="#8c6a4e" stroke="#3b2719" stroke-width="5"/>`;
+  s+=`<rect x="230" y="380" width="190" height="200" rx="12" fill="#2a1a10" stroke="#3b2719" stroke-width="5"/>`;
+  s+=`<ellipse cx="325" cy="570" rx="110" ry="60" fill="url(#rfire)"/>`;
+  s+=`<g class="flame"><path d="M300 560 Q292 500 326 470 Q340 510 350 560Z" fill="#ff8a3d"/><path d="M318 560 Q312 520 330 500 Q344 530 340 560Z" fill="#ffd27a"/></g>`;
+  s+=`<rect x="220" y="560" width="210" height="18" fill="#5a3a20"/>`;
+  // 벽난로 위 양말과 촛불
+  s+=`<path d="M220 224 V262" stroke="#3b2719" stroke-width="3"/><path d="M400 224 V262" stroke="#3b2719" stroke-width="3"/>`;
+  s+=`<path d="M236 262 q-4 40 14 42 q18 -2 16 -18 q-10 -6 -6 -24z" fill="#d93558" stroke="#3b2719" stroke-width="2"/><path d="M384 262 q-4 40 14 42 q18 -2 16 -18 q-10 -6 -6 -24z" fill="#2f6f6b" stroke="#3b2719" stroke-width="2"/>`;
+  s+=`<rect x="262" y="180" width="14" height="48" fill="#fff7e4" stroke="#3b2719" stroke-width="2"/><ellipse cx="269" cy="178" rx="8" ry="10" fill="#ffd27a" class="flame"/>`;
+  s+=`<rect x="330" y="186" width="14" height="48" fill="#fff7e4" stroke="#3b2719" stroke-width="2"/><ellipse cx="337" cy="184" rx="8" ry="10" fill="#ffd27a" class="flame"/>`;
+  // 책장
+  s+=`<rect x="640" y="130" width="240" height="440" fill="url(#rwood)" stroke="#3b2719" stroke-width="5"/>`;
+  const cols=['#d93558','#2f6f6b','#f2a33a','#4f8fd9','#6c5bc4','#9a6a45','#f4e6c6','#3b6b3a'];
+  for(let row=0;row<5;row++){const y=150+row*84;
+    s+=`<rect x="652" y="${y+70}" width="216" height="10" fill="#3b2719"/>`;
+    let x=660;while(x<850){const w=12+rnd()*12,h=44+rnd()*18;const c=cols[Math.floor(rnd()*cols.length)];
+      s+=`<rect x="${x}" y="${y+70-h}" width="${w}" height="${h}" fill="${c}" stroke="#3b2719" stroke-width="1.5"/>`;x+=w+2}
+  }
+  // 책장 위 작은 식물 화분
+  s+=`<rect x="716" y="92" width="50" height="36" rx="6" fill="#b5694a" stroke="#3b2719" stroke-width="3"/><circle cx="722" cy="80" r="22" fill="#3f7d52"/><circle cx="752" cy="74" r="18" fill="#4f9b65"/>`;
+  // 러그
+  s+=`<ellipse cx="800" cy="740" rx="400" ry="120" fill="#3b2719" opacity=".25"/><ellipse cx="800" cy="730" rx="380" ry="112" fill="url(#rrug)" stroke="#3b2719" stroke-width="6"/>`;
+  // 안락의자
+  s+=`<rect x="90" y="600" width="220" height="150" rx="40" fill="#3f6b5a" stroke="#3b2719" stroke-width="5"/><rect x="60" y="520" width="150" height="150" rx="36" fill="#3f6b5a" stroke="#3b2719" stroke-width="5"/><rect x="110" y="640" width="170" height="70" rx="28" fill="#5a8c78" stroke="#3b2719" stroke-width="3"/>`;
+  s+=`<rect x="120" y="735" width="14" height="40" fill="#3b2719"/><rect x="270" y="735" width="14" height="40" fill="#3b2719"/>`;
+  // 뜨개 담요
+  s+=`<path d="M100 650 Q150 630 200 650 T300 650 L300 690 Q250 672 200 690 T100 690Z" fill="#f4e6c6" stroke="#3b2719" stroke-width="2"/>`;
+  // 둥근 탁자와 찻잔, 촛불
+  s+=`<ellipse cx="1050" cy="690" rx="130" ry="26" fill="#3b2719" opacity=".3"/><ellipse cx="1050" cy="660" rx="130" ry="38" fill="#a06b3f" stroke="#3b2719" stroke-width="5"/><rect x="1040" y="660" width="20" height="120" fill="#6d4122" stroke="#3b2719" stroke-width="3"/><ellipse cx="1050" cy="782" rx="60" ry="12" fill="#6d4122" stroke="#3b2719" stroke-width="3"/>`;
+  s+=`<ellipse cx="1000" cy="652" rx="34" ry="8" fill="#fff7e4" stroke="#3b2719" stroke-width="2"/><path d="M970 652 q0 20 30 20 q30 0 30 -20" fill="#fff7e4" stroke="#3b2719" stroke-width="2"/>`;
+  s+=`<path d="M1060 642 q8 -28 26 -10 q18 -16 8 6 Z" fill="#d93558" stroke="#3b2719" stroke-width="2"/>`;
+  s+=`<rect x="1088" y="610" width="12" height="36" fill="#fff7e4" stroke="#3b2719" stroke-width="2"/><ellipse cx="1094" cy="606" rx="7" ry="9" fill="#ffd27a" class="flame"/>`;
+  s+=`<circle cx="1094" cy="606" r="60" fill="url(#rlamp)" opacity=".7"/>`;
+  // 크리스마스 나무와 선물
+  s+=`<ellipse cx="1420" cy="800" rx="150" ry="28" fill="#3b2719" opacity=".3"/><rect x="1400" y="720" width="40" height="80" fill="#6d4122"/>`;
+  [[1420,720,180],[1420,600,150],[1420,490,120],[1420,400,90]].forEach(([x,y,w],i)=>{s+=`<path d="M${x} ${y-w*.65} L${x-w*.6} ${y+10} L${x+w*.6} ${y+10}Z" fill="#2f6f4a" stroke="#183a27" stroke-width="3"/>`});
+  for(let i=0;i<16;i++){const a=rnd()*6.28,rr=40+rnd()*130,y=720-rnd()*300;s+=`<circle cx="${1420+Math.cos(a)*rr*.6}" cy="${y}" r="6" fill="${['#ffd27a','#e0536a','#fff7e4','#7cf0ff'][i%4]}" class="twinkle"/>`}
+  s+=`<path d="M1420 300 l12 22 l22 4 l-16 14 l4 22 l-22 -12 l-22 12 l4 -22 l-16 -14 l22 -4 Z" fill="#ffd27a" stroke="#8f5a1a" stroke-width="2"/>`;
+  s+=`<rect x="1290" y="740" width="90" height="70" fill="#e0536a" stroke="#3b2719" stroke-width="3"/><rect x="1330" y="740" width="12" height="70" fill="#ffd27a"/><rect x="1300" y="690" width="70" height="52" fill="#4f8fd9" stroke="#3b2719" stroke-width="3"/><rect x="1330" y="690" width="10" height="52" fill="#fff7e4"/>`;
+  s+=`<rect x="1490" y="740" width="70" height="60" fill="#ffc95c" stroke="#3b2719" stroke-width="3"/><rect x="1520" y="740" width="10" height="60" fill="#e0536a"/>`;
+  // 천장 등과 액자
+  s+=`<path d="M800 56 V240" stroke="#3b2719" stroke-width="3"/><path d="M770 280 Q800 230 830 280 Z" fill="#c9503e" stroke="#3b2719" stroke-width="3"/><path d="M770 280 H830 L844 300 H756Z" fill="#fff0c8" stroke="#3b2719" stroke-width="2"/><circle cx="800" cy="298" r="70" fill="url(#rlamp)"/><ellipse cx="800" cy="296" rx="34" ry="14" fill="#fff6d6" opacity=".9"/>`;
+  s+=`<rect x="1000" y="470" width="0" height="0"/>`;
+  s+=`<rect x="1060" y="90" width="0" height="0"/>`;
+  // 벽 액자 (왼쪽 위)
+  s+=`<rect x="80" y="120" width="120" height="90" fill="#8c6a4e" stroke="#3b2719" stroke-width="6"/><rect x="92" y="132" width="96" height="66" fill="#f4e6c6"/><path d="M92 190 L130 150 L188 190Z" fill="#3f7d52"/><circle cx="150" cy="150" r="10" fill="#ffd27a"/>`;
+  // 따뜻한 빛, 가장자리 어둡게
+  s+=`<rect width="1600" height="900" fill="url(#rfire)" opacity=".3"/>`;
+  s+=`<radialGradient id="rvig" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#1f150d" stop-opacity="0"/><stop offset="1" stop-color="#1f150d" stop-opacity=".5"/></radialGradient><rect width="1600" height="900" fill="url(#rvig)"/>`;
+  return `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">${s}</svg>`;
+}
+function enterHouse(i){
+  if(inside||i<0)return;
+  inside=true;roomIdx=i;keys.clear();target=null;stick.x=0;stick.y=0;
+  $('insideSvg').innerHTML=roomSVG(i+3);
+  $('insideTitle').textContent=HOUSE_NAMES[i];
+  $('inside').hidden=false;toast(`${HOUSE_NAMES[i]}에 들어왔어요`);
+}
+function leaveHouse(){
+  if(!inside)return;
+  const h=HOUSES[roomIdx]||[0,0];
+  inside=false;$('inside').hidden=true;
+  me.x=h[0]+0;me.z=h[1]+4.5;me.vx=me.vz=0;
+}
+$('leave').onclick=leaveHouse;
+$('near').onclick=()=>{ if(!near&&hNear>=0)enterHouse(hNear); else five() };
 
 /* ---------- 메뉴 ---------- */
 $('bar').innerHTML=[['walk','이동하기','walk'],['play','놀기','play'],['ball','눈덩이','ball'],['chat','메시지','chat'],['cam','사진 찍기','cam']].map(([k,n,i])=>`<button data-k="${k}">${svg(i)}<span>${n}</span></button>`).join('');
@@ -892,7 +1003,7 @@ function steps(a,moving,dt){a.root.position.set(a.x,0,a.z);a.root.rotation.y=a.r
 const i=a.act==='jump'&&a.at<.6?-1:pads.findIndex(p=>Math.hypot(p.x-a.x,p.z-a.z)<1);if(i!==a.pad){a.pad=i;if(i>=0){pads[i].hot=1;tone(HZ[i],.2,1.6);burst(pads[i].x,.4,pads[i].z,4,pads[i].c)}}}
 function frame(dt,t){
   // 내 이동
-  let ix=0,iz=0;if(inGame&&!doorOpen&&!calm){if(!typing()){ix=(keys.has('KeyD')||keys.has('ArrowRight'))-(keys.has('KeyA')||keys.has('ArrowLeft'));iz=(keys.has('KeyS')||keys.has('ArrowDown'))-(keys.has('KeyW')||keys.has('ArrowUp'))}ix+=stick.x;iz+=stick.y}
+  let ix=0,iz=0;if(inGame&&!doorOpen&&!calm&&!inside){if(!typing()){ix=(keys.has('KeyD')||keys.has('ArrowRight'))-(keys.has('KeyA')||keys.has('ArrowLeft'));iz=(keys.has('KeyS')||keys.has('ArrowDown'))-(keys.has('KeyW')||keys.has('ArrowUp'))}ix+=stick.x;iz+=stick.y}
   let l=Math.hypot(ix,iz),wx=0,wz=0;if(l>.12){target=null;const s=Math.min(1,l)/l;wx=(ix*Math.cos(yaw)+iz*Math.sin(yaw))*s;wz=(iz*Math.cos(yaw)-ix*Math.sin(yaw))*s;if(stick.x&&!ptr.size)yaw-=stick.x*dt*.9}
   else if(target){const dx=target.x-me.x,dz=target.z-me.z,d=Math.hypot(dx,dz);target.t+=dt;if(d<.25||target.t>9)target=null;else{wx=dx/d;wz=dz/d}}
   const ice=Math.hypot(me.x-POND.x,me.z-POND.z)<POND.r,sp=(ice?8:5.4)*(dash?1.9:1)*(me.vid?1.25:1),f=1-Math.exp(-dt*(ice?1.1:12));me.vx+=(wx*sp-me.vx)*f;me.vz+=(wz*sp-me.vz)*f;
@@ -906,7 +1017,7 @@ function frame(dt,t){
   // 남의 이동
   near=null;let nd=2.6,dancers=me.act==='dance'&&Math.hypot(me.x,me.z)<17?1:0;
   for(const o of others.values()){const k=1-Math.exp(-dt*7),d=Math.hypot(o.tx-o.x,o.tz-o.z);if(d>9){o.x=o.tx;o.z=o.tz}else{o.x+=(o.tx-o.x)*k;o.z+=(o.tz-o.z)*k}let r=o.tr-o.r;r=Math.atan2(Math.sin(r),Math.cos(r));o.r+=r*k;const mv=o.tm||d>.12;if(mv&&o.act&&o.act!=='jump'&&o.at>.4)o.act=null;steps(o,mv,dt);pose(o,dt,t,mv);if(o.act==='dance'&&Math.hypot(o.x,o.z)<17)dancers++;const q=Math.hypot(o.x-me.x,o.z-me.z);if(q<nd){nd=q;near=o}}
-  const nb=$('near'),show=!!near&&inGame&&!doorOpen&&!panel;if(nb.hidden===show)nb.hidden=!show;if(show&&nb.dataset.n!==near.name){nb.dataset.n=near.name;nb.textContent=near.name+'님과 하이파이브'}
+  const nb=$('near');hNear=inGame&&!doorOpen&&!panel&&!inside?HOUSES.findIndex(([x,z])=>Math.hypot(x-me.x,z-me.z)<4.5):-1;const show=(!!near||hNear>=0)&&inGame&&!doorOpen&&!panel&&!inside;if(nb.hidden===show)nb.hidden=!show;const label=near?near.name+'님과 하이파이브':'집 들어가기';if(show&&nb.dataset.n!==label){nb.dataset.n=label;nb.textContent=label}
   // 전송: 초당 최대 12번, 바뀌었을 때만
   if(inGame&&t-lastSend>.083){const s=pub(),k=s.p.slice(0,4).join();if(k!==lastKey){lastKey=k;lastSend=t;net.set({p:s.p})}}
   // 눈덩이
