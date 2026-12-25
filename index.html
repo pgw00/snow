@@ -759,45 +759,66 @@ function roomBuild(seed){
   A(B(.14,.14,42),M(0x2a2a2e),24.43,4.38,0);A(B(.14,.14,42),M(0x2a2a2e),24.43,.05,0);
   // 천장 간접 조명 줄
   [-8,8].forEach(z=>NS(B(46,.04,.12),E(0xfff3dc,1.6),0,4.38,z));
-  // 주방 벽 (세로 나무 살)과 수납장
-  for(let x=-6.8;x<=-3.2;x+=.22)A(B(.09,2.6,.1),M(0xc9a078,{roughness:.6}),x,1.9,-20.85);
-  A(B(3.6,.9,.6),M(DK),-5.2,.45,-20.45);
-  A(B(3.7,.04,.66),M(WH,{roughness:.3}),-5.2,.92,-20.45);
-  // 아일랜드 주방과 바 의자, 펜던트 조명
-  A(B(4.0,.9,1.0),M(DK),-3.2,.45,-2.8);
-  A(B(4.2,.05,1.2),M(WH,{roughness:.3}),-3.2,.92,-2.8);
-  [-4.5,-3.8,-2.6,-1.9].forEach(x=>{A(new T.CylinderGeometry(.2,.2,.06,20),M(0x1d1d21),x,.75,-1.9);A(new T.CylinderGeometry(.03,.03,.72,8),M(0x1d1d21),x,.37,-1.9)});
-  NS(B(4.0,.05,.08),E(0xffe2a8,2),-3.2,2.5,-2.8);
-  [-4.2,-2.2].forEach(x=>NS(new T.CylinderGeometry(.01,.01,1.9,6),M(0x111111),x,3.45,-2.8));
-  R.pl=new T.PointLight(0xffd9a0,2,8,1.5);R.pl.position.set(-3.2,2.3,-2.8);g.add(R.pl);
-  // 주황 소파 (벽난로 대신 거실 중심)
-  A(B(3.4,.4,1.1),M(SO),2.6,.25,-3.0);
-  A(B(3.4,.75,.35),M(SO),2.6,.75,-3.4);
-  A(B(.3,.6,1.1),M(SO),1.05,.5,-3.0);A(B(.3,.6,1.1),M(SO),4.15,.5,-3.0);
-  [1.9,2.6,3.3].forEach(x=>{A(B(.68,.25,.85),M(0x9a4a26),x,.6,-2.9);A(B(.66,.55,.2),M(0x9a4a26),x,.9,-3.2)});
-  // 러그, 유리 테이블
-  A(new T.CylinderGeometry(2.8,2.8,.02,48),M(0x2d3446),2.6,.01,-1.3);
-  A(new T.CylinderGeometry(.8,.8,.04,40),M(0xbfd8e0,{transparent:true,opacity:.35,roughness:.1}),2.6,.42,-1.3);
-  A(new T.CylinderGeometry(.35,.45,.38,20),M(0x9a9a9a,{metalness:.6,roughness:.3}),2.6,.2,-1.3);
-  A(new T.CylinderGeometry(.06,.05,.1,12),M(0xffffff),2.9,.5,-1.1);
-  // 플로어 램프
-  A(new T.CylinderGeometry(.02,.02,1.8,8),M(0x222222),5.1,.9,-3.6);
-  A(new T.CylinderGeometry(.25,.25,.03,20),M(0x222222),5.1,.015,-3.6);
-  NS(new T.ConeGeometry(.35,.4,24,1,true),M(0xfff1d6,{side:T.DoubleSide,emissive:0xffd9a0,emissiveIntensity:.6}),5.1,1.85,-3.6);
-  R.cl=new T.PointLight(0xffc78a,1.3,7,1.5);R.cl.position.set(5.1,1.7,-3.6);g.add(R.cl);
-  // 식물
-  A(new T.CylinderGeometry(.3,.24,.55,16),M(0xd8d2c8),-5.8,.28,3.8);
-  for(let i=0;i<8;i++){const a=i*.8;A(new T.SphereGeometry(.28,10,8),M(0x3f7d4a),-5.8+Math.cos(a)*.22,1.0+(i%3)*.25,3.8+Math.sin(a)*.22)}
-  // 크리스마스 나무 (구석)와 선물
-  const tx=5.6,tz=3.8;
-  A(new T.CylinderGeometry(.12,.15,.5,10),M(0x6d4122),tx,.25,tz);
+  // 식물과 장식 헬퍼
+  const plant=(x,z,sc=1)=>{A(new T.CylinderGeometry(.3*sc,.24*sc,.55*sc,16),M(0xd8d2c8),x,.28*sc,z);for(let i=0;i<8;i++){const q=i*.8;A(new T.SphereGeometry(.28*sc,10,8),M(0x3f7d4a),x+Math.cos(q)*.22*sc,(1.0+(i%3)*.25)*sc,z+Math.sin(q)*.22*sc)}};
+  const WOOD=0x6d4122,CREAM=0xf1efea;
+  // 주방: 뒷벽 왼쪽 수납장, 후드, 상부장, 아일랜드와 바 의자
+  for(let x=-22.3;x<=-12;x+=.22)A(B(.09,2.6,.1),M(0xc9a078,{roughness:.6}),x,1.9,-20.85);
+  A(B(10.2,.9,.6),M(DK),-17,.45,-20.45);
+  A(B(10.4,.04,.66),M(WH,{roughness:.3}),-17,.92,-20.45);
+  A(B(10,.8,.4),M(DK),-17,2.3,-20.7);
+  A(B(1.4,.5,.6),M(0x1d1d21),-17,2.2,-20.45);
+  A(B(6,.9,1.2),M(DK),-17,.45,-14);
+  A(B(6.2,.05,1.4),M(WH,{roughness:.3}),-17,.92,-14);
+  [-19.5,-18,-16,-14.5].forEach(x=>{A(new T.CylinderGeometry(.2,.2,.06,20),M(0x1d1d21),x,.75,-12.2);A(new T.CylinderGeometry(.03,.03,.72,8),M(0x1d1d21),x,.37,-12.2)});
+  NS(B(4,.05,.08),E(0xffe2a8,2),-17,2.5,-14);
+  [-18.8,-15.2].forEach(x=>NS(new T.CylinderGeometry(.01,.01,1.9,6),M(0x111111),x,3.45,-14));
+  R.pl=new T.PointLight(0xffd9a0,2,8,1.5);R.pl.position.set(-17,2.3,-14);g.add(R.pl);
+  // 다이닝: 원목 식탁, 의자 6개, 사이드보드, 펜던트
+  A(B(5.2,.08,2.4),M(0x8a5a34),-8,.75,3);
+  [[-2.4,-.95],[2.4,-.95],[-2.4,.95],[2.4,.95]].forEach(([dx,dz])=>A(new T.CylinderGeometry(.06,.06,.72,8),M(WOOD),-8+dx,.36,3+dz));
+  [-10.8,-8,-5.2].forEach(x=>{[1.6,4.4].forEach(z=>{
+    A(B(.6,.08,.6),M(0x9a6a45),x,.45,z);A(B(.6,.8,.08),M(0x9a6a45),x,.85,z+(z<3?-.27:.27));
+    A(new T.CylinderGeometry(.03,.03,.42,6),M(WOOD),x,.21,z)})});
+  A(B(3.6,.9,.6),M(WOOD),-8,.45,-1.4);
+  NS(B(3.2,.05,.08),E(0xffe2a8,1.6),-8,2.7,3);
+  R.pl2=new T.PointLight(0xffd9a0,1.4,7,1.5);R.pl2.position.set(-8,2.3,3);g.add(R.pl2);
+  // 거실: 러그, 소파, 커피테이블, 1인 의자, 플로어 램프
+  A(new T.CylinderGeometry(4.2,4.2,.02,56),M(0xd9cfc0),10,.01,1.5);
+  A(B(4.6,.4,1.2),M(SO),10,.25,-2.6);
+  A(B(4.6,.75,.35),M(SO),10,.75,-3.2);
+  A(B(.3,.6,1.2),M(SO),7.9,.5,-2.6);A(B(.3,.6,1.2),M(SO),12.1,.5,-2.6);
+  [8.8,10,11.2].forEach(x=>{A(B(1.1,.25,.9),M(0x9a4a26),x,.6,-2.5);A(B(1.1,.55,.2),M(0x9a4a26),x,.9,-2.95)});
+  A(new T.CylinderGeometry(1.1,1.1,.04,40),M(0xbfd8e0,{transparent:true,opacity:.35,roughness:.1}),10,.42,.8);
+  A(new T.CylinderGeometry(.35,.45,.38,20),M(0x9a9a9a,{metalness:.6,roughness:.3}),10,.2,.8);
+  A(B(1.3,.45,1.3),M(0x3f6b5a),6.5,.25,.8);A(B(1.3,1,.3),M(0x3f6b5a),6.5,.75,1.4);
+  A(new T.CylinderGeometry(.02,.02,1.8,8),M(0x222222),13,.9,-3.5);
+  A(new T.CylinderGeometry(.25,.25,.03,20),M(0x222222),13,.015,-3.5);
+  NS(new T.ConeGeometry(.35,.4,24,1,true),M(0xfff1d6,{side:T.DoubleSide,emissive:0xffd9a0,emissiveIntensity:.6}),13,1.85,-3.5);
+  R.cl=new T.PointLight(0xffc78a,1.3,7,1.5);R.cl.position.set(13,1.7,-3.5);g.add(R.cl);
+  // 침실: 벽(파티션), 침대, 협탁, 옷장
+  A(B(.25,4.4,12.5),M(CREAM),12,2.2,-14.75);
+  A(B(4.5,4.4,.25),M(CREAM),14.25,2.2,-8.5);A(B(5,4.4,.25),M(CREAM),22,2.2,-8.5);A(B(3,.8,.25),M(CREAM),18,3.9,-8.5);
+  A(B(3.4,.5,4.6),M(WOOD),18,.25,-18.6);
+  A(B(3.2,.4,4.4),M(WH),18,.7,-18.6);
+  A(B(3.25,.1,2.6),M(0xd9c7a8),18,.94,-17.6);
+  A(B(1.1,.25,.6),M(WH),17.2,1.05,-20.2);A(B(1.1,.25,.6),M(WH),18.8,1.05,-20.2);
+  A(B(3.6,1.4,.2),M(0x3b2719),18,.9,-20.9);
+  A(B(.8,.6,.8),M(WOOD),15.4,.3,-20.2);A(B(.8,.6,.8),M(WOOD),20.6,.3,-20.2);
+  A(B(4,3,.8),M(DK),23.6,1.5,-20.4);
+  // 현관 신발장과 코트 걸이, 식물, 크리스마스 나무
+  A(B(4,1,.6),M(DK),-18,.5,19.5);
+  A(new T.CylinderGeometry(.04,.04,2.2,8),M(0x222222),-22.4,1.1,19.5);
+  plant(-22,8.5,1.2);plant(23.5,-6,1);plant(-22,-6,.9);
+  const tx=21,tz=13;
+  A(new T.CylinderGeometry(.12,.15,.5,10),M(WOOD),tx,.25,tz);
   [[1.0,1.2,1.1],[.8,1.0,1.7],[.55,.8,2.25]].forEach(([r,h,y])=>A(new T.ConeGeometry(r,h,16),M(0x2f6f4a),tx,y,tz));
   A(new T.OctahedronGeometry(.16),E(0xffd27a,1.2),tx,2.8,tz);
   const lc=[0xe0536a,0xffd27a,0xfff7e4,0x7cf0ff];
-  for(let i=0;i<18;i++){const y=.7+rnd2()*1.8,rr=Math.max(.15,(2.6-y)*.5),a=rnd2()*6.28;
-    NS(new T.SphereGeometry(.035,6,5),E(lc[i%4],1.4),tx+Math.cos(a)*rr,y,tz+Math.sin(a)*rr)}
-  A(B(.5,.4,.5),M(0xe0536a),4.5,.2,4.8);A(B(.52,.42,.08),M(0xffd27a),4.5,.2,4.8);
-  A(B(.4,.4,.4),M(0x4f8fd9),4.9,.2,5.1);A(B(.3,.3,.3),M(0xffc95c),4.2,.15,5.2);
+  for(let i=0;i<18;i++){const y=.7+rnd2()*1.8,rr=Math.max(.15,(2.6-y)*.5),an=rnd2()*6.28;
+    NS(new T.SphereGeometry(.035,6,5),E(lc[i%4],1.4),tx+Math.cos(an)*rr,y,tz+Math.sin(an)*rr)}
+  A(B(.5,.4,.5),M(0xe0536a),19,.2,15.5);A(B(.52,.42,.08),M(0xffd27a),19,.2,15.5);
+  A(B(.4,.4,.4),M(0x4f8fd9),19.4,.2,15.9);A(B(.3,.3,.3),M(0xffc95c),18.7,.15,16);
   // 조명: 저녁 햇빛(창문으로), 은은한 주변광
   g.add(new T.HemisphereLight(0xfff4e6,0x9a7050,.55));
   const sun=new T.DirectionalLight(0xffc089,1.3);sun.position.set(9,4.5,-4);sun.target.position.set(0,0,0);g.add(sun,sun.target);
@@ -805,7 +826,8 @@ function roomBuild(seed){
   Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:.5,far:30});sun.shadow.camera.updateProjectionMatrix();
   // 기존 애니메이션 코드가 참조하는 값(빈 값)
   R.flames=[];R.fl={intensity:0};
-  R.blockers=[[-3.2,-2.8,2.2],[2.6,-3.0,1.8],[2.6,-1.3,.8],[5.6,3.8,.7],[-5.8,3.8,.6],[5.1,-3.6,.4],[-5.2,-20.1,1.6]];
+  const WB=[];for(let z=-20;z<=-9;z+=1.2)WB.push([12,z,.6]);for(let x=12.2;x<=16.2;x+=1.2)WB.push([x,-8.5,.6]);for(let x=19.8;x<=24.5;x+=1.2)WB.push([x,-8.5,.6]);
+  R.blockers=[[-17,-14,3.2],[-17,-20.45,5.2],[-8,3,3.6],[-8,-1.4,2],[18,-18.6,2.6],[10,-2.6,2.8],[10,.8,1.5],[6.5,.8,1.3],[21,13,.8],[-22,8.5,.8],[23.5,-6,.8],[-22,-6,.7],[-18,19.5,2.2],[13,-3.5,.4],...WB];
 }
 function roomLoop(now){
   const R=ROOM;
