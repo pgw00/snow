@@ -694,9 +694,18 @@ function roomInit(){
 }
 function roomSize(){
   const R=ROOM;if(!R.r)return;
-  const w=R.cv.clientWidth,h=R.cv.clientHeight;
+  const box=$('insideSvg'),w=box.clientWidth,h=box.clientHeight;
   if(!w||!h||(w===R.w&&h===R.h))return;
-  R.w=w;R.h=h;R.r.setSize(w,h,false);R.cam.aspect=w/h;R.cam.updateProjectionMatrix();
+  R.w=w;R.h=h;
+  // 세로로 긴 화면(휴대폰)은 가로 16:10 영역에 맞춰 위아래 여백을 두고, 방 전체가 잘리지 않게 함
+  const A=w/h<1.6?1.6:w/h, cw=w, ch=Math.round(w/A);
+  const top=w/h<1.6?Math.round((h-ch)/2):0, ch2=w/h<1.6?ch:h;
+  R.cv.style.cssText=`position:absolute;left:0;top:${top}px;width:${cw}px;height:${ch2}px;display:block;touch-action:none`;
+  R.r.setSize(cw,ch2,false);
+  R.cam.aspect=cw/ch2;
+  // 방의 가장 넓은 부분(약 1.25 배율)이 가로로 들어오도록 세로 시야각을 정함
+  R.cam.fov=clamp(2*Math.atan(1.25/R.cam.aspect)*180/PI,40,85);
+  R.cam.updateProjectionMatrix();
 }
 function roomBuild(seed){
   const R=ROOM,sc=R.sc;
@@ -800,7 +809,7 @@ function roomLoop(now){
   R.fl.intensity=2.2*f;
   R.cl.intensity=1.2*(.9+Math.sin(t*13)*.08);
   roomSize();
-  R.cam.position.set(0,1.45,3.6);
+  R.cam.position.set(0,1.45,4.9);
   R.cam.rotation.set(R.pitch,R.yaw,0,'YXZ');
   R.r.render(R.sc,R.cam);
 }
@@ -808,7 +817,7 @@ function roomEnter(i){
   let R;
   try{R=roomInit()}catch(e){toast('3D 방을 불러오지 못했어요');leaveHouse();return}
   roomBuild(i+3);
-  R.yaw=0;R.pitch=-.05;R.w=0;R.h=0;
+  R.yaw=0;R.pitch=-.05;R.w=0;R.h=0;roomSize();
   if(!R.raf)R.raf=requestAnimationFrame(roomLoop);
 }
 function roomStop(){const R=ROOM;if(R.raf){cancelAnimationFrame(R.raf);R.raf=0}}
