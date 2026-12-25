@@ -65,6 +65,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #bar button{display:grid;justify-items:center;gap:3px;padding:8px 2px;border-radius:20px;font-size:13px;font-weight:500;color:var(--soft);white-space:nowrap}
 #bar button[aria-pressed=true]{background:var(--berry);color:#fff}
 #near{position:fixed;left:50%;bottom:calc(98px + var(--sb));transform:translateX(-50%);background:var(--berry);color:#fff;font-weight:700;padding:0 20px;border-radius:99px;max-width:calc(100% - 180px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.ins #stick{display:block!important;z-index:60}
 #stick{position:fixed;left:18px;bottom:calc(104px + var(--sb));width:116px;height:116px;border-radius:50%;background:#fbf9ff40;border:3px solid #fbf9ff99;touch-action:none;display:none}
 #stick i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:var(--snow)}
 @media(pointer:coarse){#stick{display:block}}
@@ -333,12 +334,12 @@ for(let k=0;k<4;k++)add(new T.SphereGeometry(sr(1.1,1.6),10,8),sak,sr(-.9,.9),3.
 // 마을 장식 추가: 일본식 집, 대나무숲, 빨간 초롱, 도리이 추가
 {const wall=mat(0xf4ecdc,{roughness:.8}),tile=mat(0x3a3650,{roughness:.6}),red2=mat(0xc8322b,{roughness:.6}),bam=mat(0x7bb26a,{roughness:.7}),lantern=mat(0xff4a3d,{emissive:0xff3020,emissiveIntensity:1.6,roughness:.4});
 // 일본식 집 (흰 벽, 검은 기와지붕)
-const house=(x,z,ry)=>{const g=new T.Group();g.position.set(x,ground(x,z),z);g.rotation.y=ry;scene.add(g);
+const house=(x,z,ry)=>{const g=new T.Group();g.position.set(x,ground(x,z),z);g.rotation.y=ry;g.scale.setScalar(1.3);scene.add(g);
   add(new T.BoxGeometry(3.4,2.2,2.8),wall,0,1.1,0,g);
   add(new T.BoxGeometry(4.6,.35,4.0),tile,0,2.45,0,g);
   add(new T.BoxGeometry(3.2,.3,2.6),tile,0,2.9,0,g);
   add(new T.BoxGeometry(.9,1.4,.08),mat(0x6b4a33,{roughness:.9}),0,.7,1.42,g);
-  solid(x,z,2.2)};
+  solid(x,z,2.9)};
 house(-22,-30,.5);house(-30,-40,-.3);house(24,-34,-.6);house(38,-14,.2);house(-44,8,.9);
 // 대나무숲 (작은 무리 4개)
 for(let i=0;i<4;i++){const a=i/4*PI*2+1.1,r=sr(36,46),x=Math.cos(a)*r,z=Math.sin(a)*r;
@@ -737,6 +738,7 @@ function roomBuild(seed){
   R.flames=[];
   [[-3.2,.45,.22],[-2.9,.5,.3],[-2.6,.42,.2]].forEach(([x,y,r],i)=>{
     R.flames.push(A(new T.ConeGeometry(r,.8,10),M(i===1?0xffd27a:0xff8a3d,{emissive:0xff6a1a,emissiveIntensity:1.5}),x,y,-4.5))});
+  R.blockers=[[1.6,.6,.9],[-2.6,1.3,.9],[3.2,1.6,.6],[4.2,-1.6,.8]];
   R.fl=new T.PointLight(0xff9a4a,2.2,7,1.6);R.fl.position.set(-2.9,.8,-4.0);g.add(R.fl);
   A(new T.BoxGeometry(.14,.3,.05),M(0xd93558),-3.5,1.82,-4.27);
   A(new T.BoxGeometry(.14,.3,.05),M(0x2f6f6b),-2.3,1.82,-4.27);
@@ -808,8 +810,15 @@ function roomLoop(now){
   R.flames.forEach((m,i)=>{m.scale.y=f*(1+i*.03);m.scale.x=1+Math.sin(t*11+i)*.05});
   R.fl.intensity=2.2*f;
   R.cl.intensity=1.2*(.9+Math.sin(t*13)*.08);
+  const dt=R.lt?Math.min(.05,(now-R.lt)/1000):0;R.lt=now;
+  let ix=0,iz=0;if(!typing()){ix=(keys.has('KeyD')||keys.has('ArrowRight'))-(keys.has('KeyA')||keys.has('ArrowLeft'));iz=(keys.has('KeyS')||keys.has('ArrowDown'))-(keys.has('KeyW')||keys.has('ArrowUp'))}
+  ix+=stick.x;iz+=stick.y;
+  const l=Math.hypot(ix,iz);
+  if(l>.12){const sp=Math.min(1,l)/l*2.4*dt,fx=-Math.sin(R.yaw),fz=-Math.cos(R.yaw),rx=Math.cos(R.yaw),rz=-Math.sin(R.yaw);
+    R.px=clamp(R.px+(rx*ix-fx*iz)*sp,-4.3,4.3);R.pz=clamp(R.pz+(rz*ix-fz*iz)*sp,-4,4.3);
+    for(const [bx,bz,br] of R.blockers){const dx=R.px-bx,dz=R.pz-bz,d=Math.hypot(dx,dz),m=br+.35;if(d<m&&d>0){R.px=bx+dx/d*m;R.pz=bz+dz/d*m}}}
   roomSize();
-  R.cam.position.set(0,1.45,4.9);
+  R.cam.position.set(R.px,1.45,R.pz);
   R.cam.rotation.set(R.pitch,R.yaw,0,'YXZ');
   R.r.render(R.sc,R.cam);
 }
@@ -817,13 +826,13 @@ function roomEnter(i){
   let R;
   try{R=roomInit()}catch(e){toast('3D 방을 불러오지 못했어요');leaveHouse();return}
   roomBuild(i+3);
-  R.yaw=0;R.pitch=-.05;R.w=0;R.h=0;roomSize();
+  R.yaw=0;R.pitch=-.05;R.w=0;R.h=0;R.px=0;R.pz=4.2;R.lt=0;roomSize();
   if(!R.raf)R.raf=requestAnimationFrame(roomLoop);
 }
-function roomStop(){const R=ROOM;if(R.raf){cancelAnimationFrame(R.raf);R.raf=0}}
+function roomStop(){const R=ROOM;if(R.raf){cancelAnimationFrame(R.raf);R.raf=0}me.root.visible=true;document.body.classList.remove('ins')}
 function enterHouse(i){
   if(inside||i<0)return;
-  inside=true;roomIdx=i;keys.clear();target=null;stick.x=0;stick.y=0;
+  inside=true;roomIdx=i;keys.clear();target=null;stick.x=0;stick.y=0;me.root.visible=false;document.body.classList.add('ins');
   roomEnter(i);
   $('insideTitle').textContent=HOUSE_NAMES[i];
   $('inside').hidden=false;toast(`${HOUSE_NAMES[i]}에 들어왔어요`);
@@ -1081,7 +1090,7 @@ function frame(dt,t){
   // 남의 이동
   near=null;let nd=2.6,dancers=me.act==='dance'&&Math.hypot(me.x,me.z)<17?1:0;
   for(const o of others.values()){const k=1-Math.exp(-dt*7),d=Math.hypot(o.tx-o.x,o.tz-o.z);if(d>9){o.x=o.tx;o.z=o.tz}else{o.x+=(o.tx-o.x)*k;o.z+=(o.tz-o.z)*k}let r=o.tr-o.r;r=Math.atan2(Math.sin(r),Math.cos(r));o.r+=r*k;const mv=o.tm||d>.12;if(mv&&o.act&&o.act!=='jump'&&o.at>.4)o.act=null;steps(o,mv,dt);pose(o,dt,t,mv);if(o.act==='dance'&&Math.hypot(o.x,o.z)<17)dancers++;const q=Math.hypot(o.x-me.x,o.z-me.z);if(q<nd){nd=q;near=o}}
-  const nb=$('near');hNear=inGame&&!doorOpen&&!panel&&!inside?HOUSES.findIndex(([x,z])=>Math.hypot(x-me.x,z-me.z)<4.5):-1;const show=(!!near||hNear>=0)&&inGame&&!doorOpen&&!panel&&!inside;if(nb.hidden===show)nb.hidden=!show;const label=near?near.name+'님과 하이파이브':'집 들어가기';if(show&&nb.dataset.n!==label){nb.dataset.n=label;nb.textContent=label}
+  const nb=$('near');hNear=inGame&&!doorOpen&&!panel&&!inside?HOUSES.findIndex(([x,z])=>Math.hypot(x-me.x,z-me.z)<5.5):-1;const show=(!!near||hNear>=0)&&inGame&&!doorOpen&&!panel&&!inside;if(nb.hidden===show)nb.hidden=!show;const label=near?near.name+'님과 하이파이브':'집 들어가기';if(show&&nb.dataset.n!==label){nb.dataset.n=label;nb.textContent=label}
   // 전송: 초당 최대 12번, 바뀌었을 때만
   if(inGame&&t-lastSend>.083){const s=pub(),k=s.p.slice(0,4).join();if(k!==lastKey){lastKey=k;lastSend=t;net.set({p:s.p})}}
   // 눈덩이
