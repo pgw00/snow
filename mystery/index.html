@@ -5,132 +5,150 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>겨울 마을의 수수께끼</title>
 <style>
-:root{--paper:#f6e9c9;--ink:#3e2a1c;--ochre:#e6bf7d;--roof:#9a5b3a;--teal:#3d7a78;--gold:#d9a441}
+:root{--ink:#3b2719;--paper:#fbf1d9;--roof:#8f4f2e;--teal:#2f6f6b;--gold:#d9a441;--cream:#fff7e4}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#2a1d14;font-family:"Noto Serif KR",Georgia,serif;color:var(--ink);overflow:hidden;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:#1f150d;font-family:"Noto Serif KR","Nanum Myeongjo",Georgia,serif;color:var(--ink);overflow:hidden;-webkit-user-select:none;user-select:none}
 #stage{position:fixed;inset:0;display:grid;place-items:center}
-#scene{width:min(100vw,calc(100vh*16/9));height:min(100vh,calc(100vw*9/16));position:relative;overflow:hidden;background:var(--paper)}
-svg.art{position:absolute;inset:0;width:100%;height:100%}
-.hot{cursor:pointer;transition:filter .2s}
-.hot:hover{filter:brightness(1.08) drop-shadow(0 0 6px #fff8)}
-.hint{position:absolute;left:0;right:0;top:12px;text-align:center;font-size:clamp(12px,1.6vw,16px);opacity:.7}
-#box{position:absolute;left:4%;right:4%;bottom:4%;background:#fff8e7ee;border:3px solid var(--ink);border-radius:14px;padding:16px 22px;min-height:112px;box-shadow:0 6px 0 #3e2a1c55}
-#who{font-weight:700;color:var(--roof);font-size:15px;margin-bottom:4px}
-#text{font-size:clamp(15px,2vw,19px);line-height:1.6;min-height:3.2em}
-#next{position:absolute;right:16px;bottom:10px;font-size:13px;opacity:.6;display:none}
-#title{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:linear-gradient(#f6e9c9cc,#e6bf7dcc);z-index:5}
-#title h1{font-size:clamp(28px,5vw,56px);margin:0 0 6px;letter-spacing:.04em;color:var(--ink)}
-#title p{margin:0 0 28px;font-size:clamp(14px,2vw,18px);opacity:.8}
-.btn{font:inherit;font-size:18px;padding:12px 34px;border:3px solid var(--ink);border-radius:999px;background:var(--teal);color:#fff;cursor:pointer;margin:6px}
-.btn:hover{filter:brightness(1.1)}
-#puzzle{position:absolute;inset:0;display:none;place-content:center;text-align:center;background:#2a1d14bb;z-index:6}
-#puzzle .card{background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:22px 26px;max-width:min(560px,92vw);margin:auto;box-shadow:0 8px 0 #1b110a}
-#puzzle h2{margin:0 0 8px;font-size:clamp(18px,2.6vw,24px)}
-#puzzle .q{font-size:clamp(14px,1.9vw,17px);line-height:1.6;margin:0 0 14px;white-space:pre-line}
-#ans{font:inherit;font-size:18px;width:9em;padding:8px;border:2px solid var(--ink);border-radius:10px;text-align:center;background:#fff}
-#feedback{min-height:1.5em;margin:10px 0;font-weight:700}
+#scene{width:min(100vw,calc(100vh*16/9));height:min(100vh,calc(100vw*9/16));position:relative;overflow:hidden;background:#f6dfae}
+#scene>svg{position:absolute;inset:0;width:100%;height:100%}
+.hot{position:absolute;cursor:pointer;border-radius:12px;z-index:2}
+.hot:hover{background:#fff3c419;box-shadow:inset 0 0 0 2px #fff3c466}
+.hot.todo::after{content:"";position:absolute;right:8%;top:6%;width:16px;height:16px;border-radius:50%;background:#ffe27a;box-shadow:0 0 0 0 #ffe27a;animation:ping 1.8s infinite}
+.hot.done::after{content:"✓";position:absolute;right:6%;top:4%;width:26px;height:26px;border-radius:50%;background:#2e7d4f;color:#fff;font-size:16px;line-height:26px;text-align:center}
+@keyframes ping{0%{box-shadow:0 0 0 0 #ffe27aaa}100%{box-shadow:0 0 0 18px #ffe27a00}}
+#hint{position:absolute;left:0;right:0;top:14px;text-align:center;font-size:clamp(12px,1.5vw,15px);color:#fff7e4;text-shadow:0 1px 3px #0009;z-index:3;letter-spacing:.02em}
+#snow{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+#snow i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.85;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(40px,110vh)}}
+/* 대화창 */
+#dlg{position:absolute;left:3%;right:3%;bottom:3%;display:grid;grid-template-columns:clamp(90px,11vw,150px) 1fr;gap:14px;z-index:4;background:linear-gradient(#fffaf0,#f6e7c6);border:3px solid var(--ink);border-radius:16px;padding:12px 16px 14px 12px;min-height:clamp(120px,19vh,170px);box-shadow:0 8px 0 #1f150d88,inset 0 0 0 4px #fff7e4}
+#dlg.hide{display:none}
+#port{width:100%;aspect-ratio:1;border-radius:12px;background:radial-gradient(circle at 50% 30%,#fff3cf,#e8c58d);border:2px solid var(--ink);overflow:hidden;align-self:center}
+#port svg{width:100%;height:100%;display:block}
+#body{display:flex;flex-direction:column;min-width:0}
+#who{display:inline-block;align-self:flex-start;font-weight:700;font-size:clamp(14px,1.6vw,17px);color:#fff7e4;background:var(--roof);padding:4px 14px;border-radius:999px;margin-bottom:8px;box-shadow:0 2px 0 #3b271988}
+#text{font-size:clamp(16px,2vw,20px);line-height:1.7;flex:1;word-break:keep-all}
+#next{align-self:flex-end;font-size:13px;color:var(--roof);display:none;animation:bob 1s infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+/* 제목 */
+#title{position:absolute;inset:0;display:grid;place-content:center;text-align:center;z-index:6;background:linear-gradient(180deg,#2b2140aa 0%,#2b214066 45%,#2b2140cc 100%)}
+#title .mark{font-size:clamp(13px,1.6vw,16px);letter-spacing:.3em;color:#ffe9b0;margin-bottom:10px}
+#title h1{font-size:clamp(34px,6vw,72px);line-height:1.15;margin:0 0 10px;color:#fff7e4;text-shadow:0 4px 0 #3b2719,0 0 30px #ffd27a88;font-weight:700}
+#title p{margin:0 0 30px;font-size:clamp(14px,2vw,18px);color:#fff0cc;text-shadow:0 1px 4px #0008}
+.btn{font:inherit;font-size:clamp(16px,2vw,20px);padding:12px 40px;border:3px solid var(--ink);border-radius:999px;background:linear-gradient(#3f8a85,#2f6f6b);color:#fff7e4;cursor:pointer;box-shadow:0 5px 0 #1f150d;letter-spacing:.05em}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #1f150d}
+/* 퍼즐 */
+#puzzle{position:absolute;inset:0;display:none;place-items:center;background:#1f150dcc;z-index:7}
+#puzzle .card{position:relative;width:min(600px,92vw);background:linear-gradient(#fffaf0,#f5e4bd);border:3px solid var(--ink);border-radius:20px;padding:26px 28px 24px;text-align:center;box-shadow:0 10px 0 #1f150d}
+#puzzle .card::before{content:"";position:absolute;inset:8px;border:1px dashed #8f4f2e88;border-radius:14px;pointer-events:none}
+#pTitle{margin:0 0 10px;font-size:clamp(18px,2.6vw,26px);color:var(--roof)}
+#pQ{font-size:clamp(15px,1.9vw,18px);line-height:1.75;margin:0 0 18px;white-space:pre-line}
+#ans{font:inherit;font-size:20px;width:min(12em,80%);padding:9px;border:2px solid var(--ink);border-radius:12px;text-align:center;background:#fff;color:var(--ink)}
+#feedback{min-height:1.6em;margin:12px 0 4px;font-weight:700}
 .ok{color:#2e7d4f}.ng{color:#a33}
-#end{position:absolute;inset:0;display:none;place-content:center;text-align:center;background:#f6e9c9ee;z-index:7}
+/* 엔딩 */
+#end{position:absolute;inset:0;display:none;place-items:center;text-align:center;background:linear-gradient(#fbe7b3,#f1c98a);z-index:8}
+#end h1{font-size:clamp(28px,4.4vw,50px);margin:0 0 12px;color:var(--roof);text-shadow:0 3px 0 #fff7e4}
+#end p{font-size:clamp(15px,2vw,19px);line-height:1.7;margin:0 0 24px}
 </style>
 </head>
 <body>
 <div id="stage"><div id="scene">
 
-<!-- 그림: 손으로 그린 듯한 마을 (직접 그린 오리지널 장면) -->
-<svg class="art" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs>
-    <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .25  0 0 0 0 .15  0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
-    <filter id="wash"><feGaussianBlur stdDeviation="2.2"/></filter>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d99a"/><stop offset=".6" stop-color="#fbeccb"/><stop offset="1" stop-color="#f2dcae"/></linearGradient>
-    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8b37a"/><stop offset="1" stop-color="#c4955b"/></linearGradient>
-    <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6d6" stop-opacity="1"/><stop offset="1" stop-color="#fff6d6" stop-opacity="0"/></radialGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3b96a"/><stop offset=".45" stop-color="#f9d9a0"/><stop offset="1" stop-color="#fbe9c4"/>
+    </linearGradient>
+    <radialGradient id="sunG"><stop offset="0" stop-color="#fff9e0"/><stop offset=".35" stop-color="#ffe9a8" stop-opacity=".7"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+    <linearGradient id="wallL" x1="0" x2="1"><stop offset="0" stop-color="#fbe2b0"/><stop offset=".7" stop-color="#eac185"/><stop offset="1" stop-color="#c99a5f"/></linearGradient>
+    <linearGradient id="wallR" x1="0" x2="1"><stop offset="0" stop-color="#f4d49a"/><stop offset="1" stop-color="#d7a86c"/></linearGradient>
+    <linearGradient id="wallB" x1="0" x2="1"><stop offset="0" stop-color="#f2d9a4"/><stop offset="1" stop-color="#c9955c"/></linearGradient>
+    <linearGradient id="roofG" x1="0" x2="1"><stop offset="0" stop-color="#b8653a"/><stop offset=".6" stop-color="#8f4a2a"/><stop offset="1" stop-color="#6b3520"/></linearGradient>
+    <linearGradient id="roofD" x1="0" x2="1"><stop offset="0" stop-color="#4b5470"/><stop offset="1" stop-color="#2d3350"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2b8"/><stop offset="1" stop-color="#f2b962"/></linearGradient>
+    <linearGradient id="teal" x1="0" x2="1"><stop offset="0" stop-color="#4c9a93"/><stop offset="1" stop-color="#2a6661"/></linearGradient>
+    <linearGradient id="wood" x1="0" x2="1"><stop offset="0" stop-color="#8a5a34"/><stop offset=".5" stop-color="#6d4122"/><stop offset="1" stop-color="#4f2c16"/></linearGradient>
+    <linearGradient id="stoneG" x1="0" x2="1"><stop offset="0" stop-color="#d9c7a6"/><stop offset=".6" stop-color="#bba07c"/><stop offset="1" stop-color="#8f7454"/></linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6e0da"/><stop offset="1" stop-color="#5fa7a0"/></linearGradient>
+    <linearGradient id="pine" x1="0" x2="1"><stop offset="0" stop-color="#3f7d52"/><stop offset="1" stop-color="#23503a"/></linearGradient>
+    <linearGradient id="hillF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4e6c6"/><stop offset="1" stop-color="#e5cfa0"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+    <pattern id="tiles" width="16" height="12" patternUnits="userSpaceOnUse"><path d="M0 6 Q4 0 8 6 T16 6" stroke="#00000033" stroke-width="1.4" fill="none"/><path d="M0 12 Q4 6 8 12 T16 12" stroke="#00000022" stroke-width="1.2" fill="none"/></pattern>
+    <pattern id="cobble" width="34" height="22" patternUnits="userSpaceOnUse"><ellipse cx="9" cy="6" rx="7" ry="4" fill="#00000012"/><ellipse cx="26" cy="16" rx="7" ry="4" fill="#00000012"/><ellipse cx="9" cy="6" rx="7" ry="4" fill="none" stroke="#5e4226" stroke-opacity=".25" stroke-width="1"/><ellipse cx="26" cy="16" rx="7" ry="4" fill="none" stroke="#5e4226" stroke-opacity=".25" stroke-width="1"/></pattern>
+    <pattern id="brick" width="26" height="14" patternUnits="userSpaceOnUse"><path d="M0 7 H26 M0 14 H26 M13 0 V7 M0 7 V14 M26 7 V14" stroke="#7a5233" stroke-opacity=".22" fill="none"/></pattern>
+    <filter id="ink" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4"/></filter>
+    <filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .24  0 0 0 0 .13  0 0 0 .55 -.12"/></filter>
   </defs>
+
   <rect width="1600" height="900" fill="url(#sky)"/>
-  <circle cx="1280" cy="170" r="240" fill="url(#sun)"/>
-  <!-- 먼 언덕 -->
-  <path d="M0 470 Q250 380 520 440 T1080 420 T1600 450 V600 H0Z" fill="#c9a27a" opacity=".55" filter="url(#wash)"/>
-  <path d="M0 520 Q300 450 620 500 T1300 480 T1600 510 V640 H0Z" fill="#b8895f" opacity=".6" filter="url(#wash)"/>
-  <!-- 집들 -->
-  <g id="houses">
-    <rect x="80" y="330" width="220" height="250" fill="#e9c38a" stroke="#4a3322" stroke-width="4"/>
-    <path d="M60 340 L190 232 L320 340Z" fill="#9a5b3a" stroke="#4a3322" stroke-width="4"/>
-    <rect x="130" y="400" width="54" height="80" fill="#3d7a78" stroke="#4a3322" stroke-width="3"/>
-    <rect x="220" y="380" width="46" height="46" fill="#fff6d6" stroke="#4a3322" stroke-width="3"/>
-    <rect x="330" y="370" width="200" height="210" fill="#f1d6a0" stroke="#4a3322" stroke-width="4"/>
-    <path d="M310 380 L430 290 L550 380Z" fill="#7f4a2f" stroke="#4a3322" stroke-width="4"/>
-    <rect x="390" y="450" width="70" height="130" fill="#b5694a" stroke="#4a3322" stroke-width="3"/>
-    <rect x="480" y="410" width="36" height="40" fill="#fff6d6" stroke="#4a3322" stroke-width="3"/>
-    <rect x="1080" y="360" width="250" height="220" fill="#e6b977" stroke="#4a3322" stroke-width="4"/>
-    <path d="M1060 372 L1205 262 L1350 372Z" fill="#8e5232" stroke="#4a3322" stroke-width="4"/>
-    <rect x="1150" y="430" width="60" height="150" fill="#3d7a78" stroke="#4a3322" stroke-width="3"/>
-    <rect x="1240" y="400" width="48" height="48" fill="#fff6d6" stroke="#4a3322" stroke-width="3"/>
-  </g>
-  <!-- 시계탑 (가운데) -->
-  <g id="tower">
-    <rect x="720" y="210" width="160" height="380" fill="#f0d59c" stroke="#4a3322" stroke-width="5"/>
-    <path d="M700 220 L800 90 L900 220Z" fill="#7f4a2f" stroke="#4a3322" stroke-width="5"/>
-    <circle cx="800" cy="330" r="50" fill="#fff8e6" stroke="#4a3322" stroke-width="5"/>
-    <path d="M800 330 L800 296 M800 330 L824 344" stroke="#3e2a1c" stroke-width="6" stroke-linecap="round"/>
-    <rect x="760" y="420" width="80" height="120" fill="#3d7a78" stroke="#4a3322" stroke-width="4"/>
-  </g>
-  <!-- 광장 분수 -->
-  <g id="fountain">
-    <ellipse cx="800" cy="700" rx="230" ry="60" fill="#c9a27a" stroke="#4a3322" stroke-width="4"/>
-    <ellipse cx="800" cy="690" rx="180" ry="42" fill="#9fc9c4" stroke="#4a3322" stroke-width="3"/>
-    <rect x="785" y="600" width="30" height="90" fill="#d9b27f" stroke="#4a3322" stroke-width="3"/>
-    <path d="M800 600 Q760 560 730 580 M800 600 Q840 560 870 580" stroke="#7fb4ae" stroke-width="6" fill="none" stroke-linecap="round"/>
-  </g>
-  <!-- 빵집 (오른쪽 앞) -->
-  <g id="bakery">
-    <rect x="1140" y="560" width="300" height="200" fill="#f4dcae" stroke="#4a3322" stroke-width="5"/>
-    <path d="M1120 575 L1290 520 L1460 575Z" fill="#b5694a" stroke="#4a3322" stroke-width="4"/>
-    <rect x="1190" y="620" width="200" height="90" fill="#fff6d6" stroke="#4a3322" stroke-width="3"/>
-    <path d="M1180 618 H1400" stroke="#d9a441" stroke-width="10"/>
-  </g>
-  <!-- 길 -->
-  <path d="M0 720 Q400 650 800 700 T1600 720 V900 H0Z" fill="url(#road)" stroke="#4a3322" stroke-width="3" opacity=".9"/>
-  <!-- 눈 -->
-  <g fill="#fffdf4" opacity=".85">
-    <circle cx="240" cy="110" r="4"/><circle cx="520" cy="180" r="3"/><circle cx="1000" cy="140" r="4"/><circle cx="1460" cy="90" r="3"/>
-    <circle cx="700" cy="300" r="3"/><circle cx="1300" cy="250" r="4"/><circle cx="380" cy="60" r="3"/>
-  </g>
-  <rect width="1600" height="900" fill="#fff" filter="url(#paper)"/>
+  <circle cx="1270" cy="180" r="330" fill="url(#sunG)"/>
+  <circle cx="1270" cy="180" r="56" fill="#fff8d8" opacity=".9"/>
+
+  <!-- 먼 산과 언덕 -->
+  <path d="M0 470 Q180 360 380 430 T760 420 T1120 400 T1600 440 V620 H0Z" fill="#d7a878" opacity=".55" filter="url(#soft)"/>
+  <path d="M0 520 Q240 430 520 500 T1040 470 T1600 510 V660 H0Z" fill="#c48f5d" opacity=".6" filter="url(#soft)"/>
+  <path d="M0 620 Q420 540 820 600 T1600 600 V700 H0Z" fill="url(#hillF)"/>
+
+  <g id="world" filter="url(#ink)"></g>
+
+  <!-- 바닥 (길) -->
+  <path d="M0 700 Q420 640 800 690 T1600 700 V900 H0Z" fill="#d9b782"/>
+  <path d="M0 700 Q420 640 800 690 T1600 700 V900 H0Z" fill="url(#cobble)" opacity=".9"/>
+  <path d="M0 700 Q420 640 800 690 T1600 700" fill="none" stroke="#6b4a2a" stroke-width="3" opacity=".6"/>
+
+  <g id="front"></g>
+
+  <!-- 햇빛 줄기와 가장자리 어둡게 -->
+  <g opacity=".16" fill="#fff6d6"><polygon points="1270,180 1000,0 1120,0"/><polygon points="1270,180 1180,0 1260,0"/><polygon points="1270,180 1400,0 1480,0"/></g>
+  <radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#2a1a0c" stop-opacity="0"/><stop offset="1" stop-color="#2a1a0c" stop-opacity=".45"/></radialGradient>
+  <rect width="1600" height="900" fill="url(#vig)"/>
+  <!-- 종이 질감 -->
+  <rect width="1600" height="900" fill="#000" filter="url(#grain)" opacity=".5"/>
 </svg>
 
-<!-- 눌러볼 곳 (보이지 않는 영역) -->
-<div class="hot" id="h-tower" style="position:absolute;left:44%;top:22%;width:12%;height:38%" title="시계탑"></div>
-<div class="hot" id="h-bakery" style="position:absolute;left:71%;top:60%;width:20%;height:26%" title="빵집"></div>
-<div class="hot" id="h-fountain" style="position:absolute;left:36%;top:70%;width:30%;height:20%" title="분수"></div>
-<div class="hot" id="h-house" style="position:absolute;left:4%;top:36%;width:22%;height:32%" title="집"></div>
+<div id="snow"></div>
 
-<div class="hint" id="hint">마을을 눌러 단서를 찾아보세요</div>
+<div class="hot" id="h-tower" data-k="clock" style="left:42%;top:2%;width:16%;height:58%" title="시계탑"></div>
+<div class="hot" id="h-bakery" data-k="bakery" style="left:68%;top:44%;width:24%;height:30%" title="빵집"></div>
+<div class="hot" id="h-fountain" data-k="fountain" style="left:35%;top:52%;width:30%;height:19%" title="분수"></div>
+<div class="hot" id="h-house" data-k="house" style="left:3%;top:30%;width:20%;height:34%" title="집"></div>
 
-<div id="box">
-  <div id="who"></div>
-  <div id="text"></div>
-  <div id="next">▼ 눌러서 계속</div>
+<div id="hint">마을을 눌러 단서를 찾아보세요</div>
+
+<div id="dlg" class="hide">
+  <div id="port"></div>
+  <div id="body">
+    <div id="who"></div>
+    <div id="text"></div>
+    <div id="next">▼</div>
+  </div>
 </div>
 
 <div id="title">
-  <h1>겨울 마을의 수수께끼</h1>
+  <div class="mark">겨울 마을 탐정 이야기</div>
+  <h1>겨울 마을의<br>수수께끼</h1>
   <p>크리스마스 전날, 시계탑이 멈추고 선물이 사라졌어요</p>
-  <div><button class="btn" id="start">새 이야기 시작</button></div>
+  <div><button class="btn" id="start">이야기 시작</button></div>
 </div>
 
 <div id="puzzle">
   <div class="card">
     <h2 id="pTitle"></h2>
-    <p class="q" id="pQ"></p>
-    <input id="ans" autocomplete="off" inputmode="text" placeholder="답">
-    <div><button class="btn" id="check">확인</button></div>
+    <p id="pQ"></p>
+    <input id="ans" autocomplete="off" placeholder="답 입력">
+    <div id="hintBox"></div>
+    <button class="btn" id="hintBtn" style="margin-top:10px;background:#8f4a2a;font-size:15px;padding:8px 22px">힌트 보기</button>
+    <div style="margin-top:14px"><button class="btn" id="check">확인</button></div>
     <div id="feedback"></div>
   </div>
 </div>
 
 <div id="end">
   <div>
-    <h1 style="margin:0 0 8px">선물이 돌아왔어요!</h1>
-    <p style="margin:0 0 20px">마을 사람들이 모두 모여 함께 크리스마스를 맞았어요.</p>
+    <h1>선물이 돌아왔어요!</h1>
+    <p>마을 사람들이 모두 광장에 모여<br>따뜻한 크리스마스를 함께 보냈어요.</p>
     <button class="btn" id="again">처음부터 다시</button>
   </div>
 </div>
@@ -138,106 +156,273 @@ svg.art{position:absolute;inset:0;width:100%;height:100%}
 </div></div>
 
 <script>
-// 이야기와 퍼즐 (모두 이 게임을 위해 새로 만든 내용)
 const $=id=>document.getElementById(id);
-const state={clock:false,bakery:false,fountain:false,house:false};
+const NS='http://www.w3.org/2000/svg';
+
+/* ---------- 그림: 마을을 코드로 그린다 (오리지널) ---------- */
+const P=[];
+function house(x,by,w,h,o={}){
+  const rf=o.roof||'url(#roofG)',wall=o.wall||'url(#wallL)',rh=o.rh||w*.45,top=by-h;
+  let s='';
+  // 그림자
+  s+=`<ellipse cx="${x+w/2+10}" cy="${by+6}" rx="${w*.62}" ry="10" fill="#4a2e1a" opacity=".22" filter="url(#soft)"/>`;
+  // 굴뚝
+  if(o.chim) s+=`<rect x="${x+w*.72}" y="${top-rh*.85}" width="20" height="${rh*.7}" fill="#8f5a3a" stroke="#3b2719" stroke-width="3"/><path d="M${x+w*.72-4} ${top-rh*.85} h28" stroke="#3b2719" stroke-width="3"/>`;
+  // 벽
+  s+=`<rect x="${x}" y="${top}" width="${w}" height="${h}" fill="${wall}" stroke="#3b2719" stroke-width="4"/>`;
+  s+=`<rect x="${x}" y="${top}" width="${w}" height="${h}" fill="url(#brick)"/>`;
+  // 목재 기둥(반목조)
+  if(o.timber){for(let i=1;i<4;i++){const tx=x+w*i/4;s+=`<line x1="${tx}" y1="${top}" x2="${tx}" y2="${by}" stroke="url(#wood)" stroke-width="9"/>`}
+    s+=`<line x1="${x}" y1="${top+h*.42}" x2="${x+w}" y2="${top+h*.42}" stroke="url(#wood)" stroke-width="8"/>`;
+    s+=`<line x1="${x+4}" y1="${by-6}" x2="${x+w*.25}" y2="${top+h*.45}" stroke="#6d4122" stroke-width="4" opacity=".6"/>`;}
+  // 지붕
+  const rx0=x-16,rx1=x+w+16,ry=top-rh;
+  s+=`<path d="M${rx0} ${top+6} L${x+w/2} ${ry} L${rx1} ${top+6} Z" fill="${rf}" stroke="#3b2719" stroke-width="4" stroke-linejoin="round"/>`;
+  s+=`<path d="M${rx0} ${top+6} L${x+w/2} ${ry} L${rx1} ${top+6} Z" fill="url(#tiles)"/>`;
+  s+=`<path d="M${x+w/2-8} ${ry+6} L${x+w/2} ${ry} L${x+w/2+8} ${ry+6}" fill="#fff" opacity=".85"/>`;
+  s+=`<path d="M${rx0+10} ${top-2} L${x+w/2} ${ry+10} L${rx1-10} ${top-2}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/>`;
+  // 창문 2줄
+  const cols=o.cols||2;
+  for(let r=0;r<(o.rows||1);r++){
+    for(let c=0;c<cols;c++){
+      const wx=x+w*(c+.5)/cols-14,wy=top+18+r*(h*.42)+(o.rows>1?0:h*.22);
+      if(o.door&&r===0&&c===cols-1) continue;
+      s+=`<rect x="${wx-6}" y="${wy-6}" width="40" height="46" fill="#3b2719" opacity=".35" rx="3" transform="translate(4 4)"/>`;
+      s+=`<rect x="${wx}" y="${wy}" width="28" height="36" fill="url(#glass)" stroke="#3b2719" stroke-width="3" rx="2"/>`;
+      s+=`<path d="M${wx+14} ${wy} V${wy+36} M${wx} ${wy+18} H${wx+28}" stroke="#3b2719" stroke-width="2.5"/>`;
+      s+=`<rect x="${wx-9}" y="${wy-2}" width="8" height="40" fill="url(#teal)" stroke="#3b2719" stroke-width="2"/><rect x="${wx+29}" y="${wy-2}" width="8" height="40" fill="url(#teal)" stroke="#3b2719" stroke-width="2"/>`;
+      s+=`<rect x="${wx-6}" y="${wy+38}" width="40" height="7" fill="#8f5a3a" stroke="#3b2719" stroke-width="2"/>`;
+      s+=`<circle cx="${wx+4}" cy="${wy+43}" r="3" fill="#e0536a"/><circle cx="${wx+12}" cy="${wy+43}" r="3" fill="#fff"/><circle cx="${wx+21}" cy="${wy+43}" r="3" fill="#f2a33a"/>`;
+    }
+  }
+  if(o.door){const dx=x+w*(cols-.5)/cols-16,dy=by-58;
+    s+=`<path d="M${dx} ${by} V${dy+14} Q${dx+16} ${dy-10} ${dx+32} ${dy+14} V${by} Z" fill="url(#wood)" stroke="#3b2719" stroke-width="3"/>`;
+    s+=`<circle cx="${dx+26}" cy="${dy+36}" r="2.5" fill="#ffd27a"/>`;}
+  // 눈
+  s+=`<path d="M${rx0+6} ${top-4} Q${x+w/2} ${ry-8} ${rx1-6} ${top-4}" fill="none" stroke="#fffdf4" stroke-width="9" stroke-linecap="round"/>`;
+  return s;
+}
+function tree(x,y,k=1){
+  return `<ellipse cx="${x}" cy="${y+4}" rx="${28*k}" ry="${7*k}" fill="#3b2719" opacity=".25" filter="url(#soft)"/>
+  <rect x="${x-6*k}" y="${y-30*k}" width="${12*k}" height="${34*k}" fill="#6d4122" stroke="#3b2719" stroke-width="2"/>
+  <path d="M${x} ${y-150*k} L${x-44*k} ${y-70*k} H${x+44*k}Z" fill="url(#pine)" stroke="#23503a" stroke-width="3"/>
+  <path d="M${x} ${y-110*k} L${x-54*k} ${y-40*k} H${x+54*k}Z" fill="url(#pine)" stroke="#23503a" stroke-width="3"/>
+  <path d="M${x} ${y-180*k} L${x-40*k} ${y-120*k} H${x+40*k}Z" fill="url(#pine)" stroke="#23503a" stroke-width="3"/>
+  <path d="M${x} ${y-150*k} L${x-18*k} ${y-128*k} L${x-8*k} ${y-132*k} L${x} ${y-120*k} L${x+8*k} ${y-132*k} L${x+18*k} ${y-128*k}Z" fill="#fffdf4"/>
+  <path d="M${x-38*k} ${y-74*k} q${38*k} ${12*k} ${76*k} 0" fill="none" stroke="#fffdf4" stroke-width="6" stroke-linecap="round"/>
+  <path d="M${x-50*k} ${y-42*k} q${50*k} ${14*k} ${100*k} 0" fill="none" stroke="#fffdf4" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="${x-14*k}" cy="${y-96*k}" r="4" fill="#e0536a"/><circle cx="${x+16*k}" cy="${y-60*k}" r="4" fill="#ffd27a"/><circle cx="${x+6*k}" cy="${y-150*k}" r="4" fill="#fff"/>`;
+}
+function lamp(x,y){
+  return `<ellipse cx="${x}" cy="${y+4}" rx="16" ry="5" fill="#3b2719" opacity=".3"/>
+  <rect x="${x-4}" y="${y-160}" width="8" height="160" fill="#3b2719"/>
+  <path d="M${x-14} ${y-160} h28 l-6 -8 h-16z" fill="#3b2719"/>
+  <rect x="${x-10}" y="${y-196}" width="20" height="30" rx="4" fill="#ffe9a8" stroke="#3b2719" stroke-width="3"/>
+  <circle cx="${x}" cy="${y-181}" r="70" fill="url(#glow)"/>`;
+}
+function bunting(x1,y1,x2,y2,sag){
+  let s=`<path d="M${x1} ${y1} Q${(x1+x2)/2} ${(y1+y2)/2+sag} ${x2} ${y2}" fill="none" stroke="#3b2719" stroke-width="2"/>`;
+  const cols=['#e0536a','#2f6f6b','#f2a33a','#fff7e4'];
+  for(let i=1;i<10;i++){const t=i/10,px=x1+(x2-x1)*t,py=(1-t)*(1-t)*y1+2*(1-t)*t*((y1+y2)/2+sag)+t*t*y2;
+    s+=`<path d="M${px-8} ${py} L${px+8} ${py} L${px} ${py+18}Z" fill="${cols[i%4]}" stroke="#3b2719" stroke-width="1.5"/>`;}
+  return s;
+}
+function fountain(x,y){
+  return `<ellipse cx="${x}" cy="${y+8}" rx="250" ry="62" fill="#3b2719" opacity=".22" filter="url(#soft)"/>
+  <ellipse cx="${x}" cy="${y}" rx="230" ry="58" fill="url(#stoneG)" stroke="#3b2719" stroke-width="4"/>
+  <ellipse cx="${x}" cy="${y-8}" rx="196" ry="46" fill="url(#water)" stroke="#3b2719" stroke-width="3"/>
+  <path d="M${x-120} ${y-18} q40 -10 80 0" stroke="#fff" stroke-width="4" fill="none" opacity=".6" stroke-linecap="round"/>
+  <path d="M${x+60} ${y-6} q40 -8 80 0" stroke="#fff" stroke-width="4" fill="none" opacity=".5" stroke-linecap="round"/>
+  <rect x="${x-22}" y="${y-160}" width="44" height="130" fill="url(#stoneG)" stroke="#3b2719" stroke-width="4"/>
+  <ellipse cx="${x}" cy="${y-160}" rx="78" ry="18" fill="url(#stoneG)" stroke="#3b2719" stroke-width="4"/>
+  <path d="M${x} ${y-172} Q${x-50} ${y-216} ${x-70} ${y-190} M${x} ${y-172} Q${x+50} ${y-216} ${x+70} ${y-190}" stroke="#8fcac2" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <circle cx="${x}" cy="${y-186}" r="10" fill="#8fcac2"/>`;
+}
+function bakery(x,by,w,h){
+  let s=`<ellipse cx="${x+w/2+12}" cy="${by+6}" rx="${w*.6}" ry="10" fill="#3b2719" opacity=".22" filter="url(#soft)"/>`;
+  s+=`<rect x="${x}" y="${by-h}" width="${w}" height="${h}" fill="url(#wallR)" stroke="#3b2719" stroke-width="4"/><rect x="${x}" y="${by-h}" width="${w}" height="${h}" fill="url(#brick)"/>`;
+  // 줄무늬 차양
+  const aw=by-h-70;
+  for(let i=0;i<8;i++){const x0=x-10+i*(w+20)/8;s+=`<path d="M${x0} ${aw} h${(w+20)/8} l-8 56 h${-(w+20)/8+16}Z" fill="${i%2?'#fff7e4':'#c9503e'}" stroke="#3b2719" stroke-width="2.5"/>`}
+  s+=`<path d="M${x-10} ${aw} H${x+w+10}" stroke="#3b2719" stroke-width="4"/>`;
+  s+=`<path d="M${x-10} ${aw} H${x+w+10} V${aw-10} H${x-10}Z" fill="url(#roofG)" stroke="#3b2719" stroke-width="3" opacity="0"/>`;
+  // 쇼윈도와 쿠키
+  s+=`<rect x="${x+18}" y="${by-h+84}" width="${w-36}" height="${h-110}" fill="url(#glass)" stroke="#3b2719" stroke-width="4" rx="6"/>`;
+  s+=`<rect x="${x+18}" y="${by-h+84}" width="${w-36}" height="${h-110}" fill="none" stroke="#3b2719" stroke-width="2" stroke-dasharray="3 6" opacity=".4"/>`;
+  const cookies=['#e8a95a','#d88a3c','#f2c47e','#e8a95a','#d88a3c'];
+  for(let i=0;i<5;i++){const cx=x+40+i*(w-80)/4,cy=by-h+150;
+    s+=`<circle cx="${cx}" cy="${cy}" r="18" fill="${cookies[i]}" stroke="#3b2719" stroke-width="2.5"/><circle cx="${cx-5}" cy="${cy-4}" r="2" fill="#6b3a1c"/><circle cx="${cx+6}" cy="${cy+3}" r="2" fill="#6b3a1c"/>`;}
+  // 빵 간판 (글자 없이 빵 그림)
+  s+=`<rect x="${x+w/2-44}" y="${by-h-120}" width="88" height="36" rx="10" fill="#8f4a2a" stroke="#3b2719" stroke-width="3"/><path d="M${x+w/2-28} ${by-h-102} q14 -18 28 0 q14 -18 28 0" stroke="#ffe9a8" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  s+=`<rect x="${x}" y="${by-h-6}" width="${w}" height="10" fill="#6d4122" opacity=".5"/>`;
+  return s;
+}
+function clockTower(x,by,w,h){
+  let s=`<ellipse cx="${x+w/2+14}" cy="${by+6}" rx="${w*.9}" ry="12" fill="#3b2719" opacity=".24" filter="url(#soft)"/>`;
+  s+=`<rect x="${x}" y="${by-h}" width="${w}" height="${h}" fill="url(#wallB)" stroke="#3b2719" stroke-width="5"/><rect x="${x}" y="${by-h}" width="${w}" height="${h}" fill="url(#brick)"/>`;
+  s+=`<rect x="${x-14}" y="${by-h-6}" width="${w+28}" height="14" fill="url(#stoneG)" stroke="#3b2719" stroke-width="3"/>`;
+  // 시계판
+  const cx=x+w/2,cy=by-h+100;
+  s+=`<circle cx="${cx}" cy="${cy}" r="62" fill="#fff7e4" stroke="#3b2719" stroke-width="6"/><circle cx="${cx}" cy="${cy}" r="52" fill="none" stroke="#d9a441" stroke-width="5"/>`;
+  for(let i=0;i<12;i++){const a=i/12*Math.PI*2;s+=`<line x1="${cx+Math.sin(a)*40}" y1="${cy-Math.cos(a)*40}" x2="${cx+Math.sin(a)*48}" y2="${cy-Math.cos(a)*48}" stroke="#3b2719" stroke-width="${i%3?2:4}"/>`}
+  s+=`<path d="M${cx} ${cy} L${cx} ${cy-30} M${cx} ${cy} L${cx+22} ${cy+8}" stroke="#3b2719" stroke-width="5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="5" fill="#d9a441"/>`;
+  // 창과 종
+  s+=`<path d="M${x+w/2-26} ${by-h+190} v70 h52 v-70 q0-26 -26 -26 q-26 0 -26 26Z" fill="url(#teal)" stroke="#3b2719" stroke-width="4"/>`;
+  s+=`<path d="M${x+w/2-18} ${by-h+220} v40 M${x+w/2} ${by-h+220} v40 M${x+w/2+18} ${by-h+220} v40" stroke="#1e4d4a" stroke-width="3"/>`;
+  s+=`<rect x="${x+w/2-34}" y="${by-h+262}" width="68" height="12" fill="#8f5a3a" stroke="#3b2719" stroke-width="2"/>`;
+  // 지붕 (뾰족탑)
+  s+=`<path d="M${x-14} ${by-h-6} L${x+w/2} ${by-h-170} L${x+w+14} ${by-h-6}Z" fill="url(#roofG)" stroke="#3b2719" stroke-width="5" stroke-linejoin="round"/><path d="M${x-14} ${by-h-6} L${x+w/2} ${by-h-170} L${x+w+14} ${by-h-6}Z" fill="url(#tiles)"/>`;
+  s+=`<path d="M${x+w/2} ${by-h-170} V${by-h-215}" stroke="#3b2719" stroke-width="4"/><path d="M${x+w/2} ${by-h-215} l28 10 l-28 10z" fill="#d9a441" stroke="#3b2719" stroke-width="2.5"/>`;
+  s+=`<path d="M${x+w/2-6} ${by-h-120} h12" stroke="#fffdf4" stroke-width="7" stroke-linecap="round"/>`;
+  // 장식 줄
+  s+=bunting(x-120,by-h+120,x-10,by-h+96,20)+bunting(x+w+10,by-h+96,x+w+120,by-h+120,20);
+  return s;
+}
+function person(x,y,kind){
+  // 광장의 작은 인물 (단순한 형태)
+  const c=kind===0?'#c9503e':'#2f6f6b';
+  return `<ellipse cx="${x}" cy="${y+2}" rx="14" ry="4" fill="#3b2719" opacity=".25"/><path d="M${x-12} ${y-40} Q${x} ${y-54} ${x+12} ${y-40} L${x+14} ${y} H${x-14}Z" fill="${c}" stroke="#3b2719" stroke-width="2.5"/><circle cx="${x}" cy="${y-62}" r="11" fill="#f1cfa0" stroke="#3b2719" stroke-width="2.5"/><path d="M${x-12} ${y-66} q12 -14 24 0" fill="#3b2719"/>`;
+}
+
+// 장면을 그린다
+function buildWorld(){
+  let s='';
+  // 뒷집들 (왼쪽 · 오른쪽)
+  s+=house(120,470,190,160,{wall:'url(#wallL)',roof:'url(#roofG)',rh:90,chim:true,cols:2,timber:true});
+  s+=house(330,455,150,130,{wall:'url(#wallR)',roof:'url(#roofG)',rh:70,cols:2,rows:1,door:true});
+  s+=house(1010,430,200,190,{wall:'url(#wallB)',roof:'url(#roofG)',rh:100,chim:true,cols:3,rows:1,timber:true});
+  s+=house(1260,520,170,150,{wall:'url(#wallL)',roof:'url(#roofG)',rh:80,cols:2,rows:1});
+  s+=house(40,650,150,140,{wall:'url(#wallR)',roof:'url(#roofD)',rh:76,cols:2,door:true});
+  // 나무와 가로등
+  [[700,420,.9],[930,400,.75],[1470,430,.9],[600,560,.75]].forEach(([x,y,k])=>s+=tree(x,y,k));
+  [[500,470],[1105,562],[410,660],[1220,672]].forEach(([x,y])=>s+=lamp(x,y));
+  // 시계탑 (가운데)
+  s+=clockTower(680,520,230,330);
+  // 연결 장식
+  s+=bunting(440,250,660,300,36)+bunting(920,300,1160,246,36);
+  // 분수
+  s+='<g transform="translate(800,600) scale(.62) translate(-800,-640)">'+fountain(800,640)+'</g>';
+  // 빵집 (오른쪽 앞)
+  s+=bakery(1120,650,330,230);
+  // 광장의 사람들
+  s+=person(470,628,0)+person(1390,622,1)+person(250,626,1);
+  return s;
+}
+$('world').innerHTML=buildWorld();
+
+// 눈
+(function(){const box=$('snow');for(let i=0;i<46;i++){const d=document.createElement('i');d.style.left=Math.random()*100+'%';d.style.animationDuration=(8+Math.random()*10)+'s';d.style.animationDelay=(-Math.random()*12)+'s';d.style.width=d.style.height=(3+Math.random()*5)+'px';d.style.opacity=.5+Math.random()*.5;box.appendChild(d)}})();
+
+/* ---------- 얼굴 그림 (인물 2명) ---------- */
+function portrait(key,e='normal'){
+  const mouth={normal:'M52 68 q8 6 16 0',smile:'M50 66 q10 12 20 0',think:'M54 70 h12',surprise:'M56 66 a4 5 0 1 0 0.1 0'}[e];
+  const brow={normal:'M45 45 q6 -2 12 0 M63 45 q6 -2 12 0',think:'M45 43 q6 -4 12 0 M63 47 q6 -2 12 0',surprise:'M45 41 q6 -6 12 -2 M63 39 q6 -6 12 2',smile:'M45 46 q6 -3 12 -1 M63 45 q6 -3 12 1'}[e];
+  const eyes=e==='smile'?'<path d="M46 56 q4 -4 8 0 M66 56 q4 -4 8 0" stroke="#3b2719" stroke-width="2.6" fill="none"/>':`<circle cx="50" cy="55" r="${e==='surprise'?4.5:3.5}" fill="#3b2719"/><circle cx="70" cy="55" r="${e==='surprise'?4.5:3.5}" fill="#3b2719"/>`;
+  const base=key==='harry'?`<path d="M18 120 Q22 84 60 80 Q98 84 102 120Z" fill="#7a4a2a" stroke="#3b2719" stroke-width="3"/><path d="M46 84 L60 102 L74 84" fill="#fff7e4" stroke="#3b2719" stroke-width="2"/><rect x="46" y="66" width="28" height="18" fill="#f1cfa0"/><ellipse cx="60" cy="52" rx="26" ry="30" fill="#f6d7ad" stroke="#3b2719" stroke-width="3"/><rect x="30" y="38" width="60" height="8" rx="3" fill="#3b2719"/><rect x="38" y="26" width="44" height="14" rx="4" fill="#4c2d18" stroke="#3b2719" stroke-width="2"/><path d="M38 30 H82" stroke="#d9a441" stroke-width="3"/>`
+   :`<path d="M20 120 Q24 84 60 82 Q96 84 100 120Z" fill="#2f6f6b" stroke="#3b2719" stroke-width="3"/><path d="M40 88 Q60 100 80 88 L82 98 Q60 110 38 98Z" fill="#e0536a" stroke="#3b2719" stroke-width="2"/><ellipse cx="60" cy="54" rx="27" ry="30" fill="#fbe0bb" stroke="#3b2719" stroke-width="3"/><path d="M32 50 Q30 20 60 20 Q90 20 88 50 Q82 34 60 34 Q40 34 32 50Z" fill="#7a4522" stroke="#3b2719" stroke-width="2.5"/><circle cx="60" cy="18" r="10" fill="#fff7e4" stroke="#3b2719" stroke-width="2.5"/><circle cx="46" cy="66" r="4" fill="#f59e8c" opacity=".7"/><circle cx="74" cy="66" r="4" fill="#f59e8c" opacity=".7"/>`;
+  return `<svg viewBox="0 0 120 120"><defs><radialGradient id="pbg" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#fff6d6"/><stop offset="1" stop-color="#e3b872"/></radialGradient></defs><rect width="120" height="120" fill="url(#pbg)"/>${base}<path d="${brow}" stroke="#3b2719" stroke-width="2.4" fill="none" stroke-linecap="round"/>${eyes}<path d="${mouth}" stroke="#8f4a2a" stroke-width="3" fill="${e==='surprise'?'#8f4a2a':'none'}" stroke-linecap="round"/></svg>`;
+}
+const NAMES={'하리 교수':'harry','루미':'lumi'};
+
+/* ---------- 이야기 ---------- */
+const story=[
+ {w:'하리 교수',t:'어제 밤부터 시계탑이 멈춰 있었다니, 이상하군요. 함께 살펴볼까요, 루미?',e:'think'},
+ {w:'루미',t:'네! 광장 사람들은 크리스마스 선물이 모두 사라졌다고 해요. 누가 가져갔을까요?',e:'surprise'},
+ {w:'하리 교수',t:'좋아요. 마을을 돌며 단서를 찾아봅시다. 시계탑, 빵집, 분수, 그리고 이 집을 차례로 살펴보죠.',e:'smile'}
+];
+const scenes={
+ clock:{
+   talk:[{w:'하리 교수',t:'시계 바늘이 멈춰 있군요. 시계탑 문패에 글이 적혀 있어요.'},{w:'시계탑 문패',t:'눈사람이 셋 있고, 눈사람마다 눈이 넷 있다.'}],
+   q:{title:'시계탑의 수수께끼',text:'눈사람이 3개, 눈사람마다 눈이 4개일 때\n눈은 모두 몇 개일까요?',ans:['12','열둘'],
+      reward:'시계 바늘이 다시 움직였어요. 종이 열두 번 울렸어요.'}
+ },
+ bakery:{
+   talk:[{w:'루미',t:'쇼윈도에 쿠키가 나란히 놓여 있어요. 모양에 규칙이 있는 것 같아요.'},{w:'하리 교수',t:'규칙을 찾으면 빈칸에 들어갈 쿠키가 보일 거예요.'}],
+   q:{title:'쿠키의 순서',text:'별 · 종 · 나무 · 별 · 종 · ?\n빈칸에 들어갈 쿠키는 무엇일까요?',ans:['나무'],
+      reward:'빵집 주인이 금고 비밀번호의 한 글자를 알려 주었어요: 「나무」'}
+ },
+ fountain:{
+   talk:[{w:'루미',t:'분수 바닥에 긁힌 자국이 있어요. 누군가 큰 짐을 끌고 간 것 같아요.'},{w:'하리 교수',t:'발자국을 따라가 봅시다.'}],
+   q:{title:'발자국의 방향',text:'발자국이 북쪽 → 동쪽 → 남쪽 순서로 찍혀 있어요.\n마지막으로 간 방향은 어디일까요? (동 / 서 / 남 / 북)',ans:['서','서쪽'],
+      reward:'발자국은 서쪽 골목으로 이어졌어요. 마지막 단서만 남았어요.'}
+ },
+ house:{
+   talk:[{w:'하리 교수',t:'이 집 창문에 종이가 붙어 있군요. 상자 이야기가 적혀 있어요.'},{w:'종이 메모',t:'상자는 3개, 열쇠는 가장 가벼운 상자 안에 있다.'}],
+   q:{title:'가장 가벼운 상자',text:'상자 3개의 무게는 이래요.\n1번 5kg, 2번 2kg, 3번 8kg\n가장 가벼운 상자의 번호를 적으세요.',ans:['2','2번','이'],
+      reward:'가장 가벼운 상자 안에서 금고 열쇠를 찾았어요.'}
+ }
+};
+const done={clock:false,bakery:false,fountain:false,house:false};
+
+/* ---------- 대화 출력 ---------- */
 let typing=false,timer=null,pending=null,fullText='';
-// 글자가 한 자씩 나오고, 누르면 전부 보여준다. 다 나오면 다음 동작(cb)을 기다린다
-function say(who,text,cb){
+function setPortrait(who,e){
+  const key=NAMES[who];
+  $('port').innerHTML=key?portrait(key,e):'<div style="display:grid;place-items:center;height:100%;font-size:40px">📜</div>';
+}
+function say(who,text,cb,e='normal'){
   clearTimeout(timer);typing=true;pending=cb||null;fullText=text;
-  $('who').textContent=who;$('next').style.display='none';
-  let i=0;
-  const tick=()=>{i++;$('text').textContent=text.slice(0,i);if(i<text.length)timer=setTimeout(tick,28);else finishNow()};
+  $('dlg').classList.remove('hide');$('who').textContent=who;setPortrait(who,e);$('next').style.display='none';
+  let i=0;const tick=()=>{i++;$('text').textContent=text.slice(0,i);if(i<text.length)timer=setTimeout(tick,26);else finishNow()};
   $('text').textContent='';tick();
 }
-function finishNow(){
-  clearTimeout(timer);typing=false;
-  $('text').textContent=fullText;
-  $('next').style.display=pending?'block':'none';
-}
+function finishNow(){clearTimeout(timer);typing=false;$('text').textContent=fullText;$('next').style.display=pending?'block':'none'}
 function advance(){
   if(typing){finishNow();return}
   if(pending){const f=pending;pending=null;$('next').style.display='none';f()}
 }
+function hideDlg(){$('dlg').classList.add('hide')}
+
 function playStory(){
   let n=0;
-  const next=()=>{if(n<story.length){const s=story[n++];say(s.w,s.t,next)}else{$('hint').textContent='시계탑, 빵집, 분수, 집을 차례로 살펴보세요';$('who').textContent='';$('text').textContent='마을을 눌러 단서를 찾아보세요.';pending=null}};
+  const next=()=>{if(n<story.length){const s=story[n++];say(s.w,s.t,next,s.e)}else{pending=null;hideDlg();$('hint').textContent='마을의 장소를 눌러 단서를 찾아보세요'}};
   next();
 }
 
-// 단서 장면과 퍼즐
-const scenes={
- tower:{
-   talk:[{w:'하리 교수',t:'시계 바늘이 멈춰 있군요. 시계탑 밑에 적힌 글을 보세요.'},{w:'시계탑 문패',t:'눈사람이 셋 있고, 눈사람마다 눈이 넷 있다.'}],
-   puzzle:{title:'시계탑의 수수께끼',q:'눈사람이 3개, 눈사람마다 눈이 4개일 때\n눈은 모두 몇 개일까요?',ans:['12','열둘'],done:'clock',
-     reward:'시계 바늘이 다시 움직였어요. 종이 열두 번 울렸어요.'}
- },
- bakery:{
-   talk:[{w:'루미',t:'빵집 쇼윈도에 쿠키가 놓여 있어요. 모양이 일정하게 늘어서 있네요.'},{w:'하리 교수',t:'규칙을 찾으면 빈칸에 들어갈 쿠키가 보일 거예요.'}],
-   puzzle:{title:'쿠키의 순서',q:'별 · 종 · 나무 · 별 · 종 · ?\n빈칸에 들어갈 쿠키는 무엇일까요?',ans:['나무'],done:'bakery',
-     reward:'빵집 주인이 금고의 비밀번호 한 글자를 알려 주었어요: 「나무」'}
- },
- fountain:{
-   talk:[{w:'루미',t:'분수 아래 물이 이상하게 말라 있어요. 바닥에 긁힌 자국이 있네요.'},{w:'하리 교수',t:'누군가 여기서 짐을 옮긴 것 같군요. 흔적을 따라가 봅시다.'}],
-   puzzle:{title:'발자국의 방향',q:'발자국이 북쪽 → 동쪽 → 남쪽 순서로 찍혀 있어요.\n마지막으로 간 방향은 어디일까요? (동/서/남/북)',ans:['서'],done:'fountain',
-     reward:'발자국은 서쪽 골목으로 이어졌어요. 이제 마지막 단서만 남았어요.'}
- },
- house:{
-   talk:[{w:'하리 교수',t:'이 집 창문에 종이가 붙어 있군요. 암호 같아요.'},{w:'종이 메모',t:'상자는 3개, 열쇠는 1개. 열쇠가 있는 상자는 가장 가벼운 것.'}],
-   puzzle:{title:'가장 가벼운 상자',q:'상자 3개 중 무게가 가장 가벼운 것의 번호를 적으세요.\n무게: 1번 5kg, 2번 2kg, 3번 8kg',ans:['2','2번','이'],done:'house',
-     reward:'가장 가벼운 상자 안에서 금고 열쇠를 찾았어요.'}
- }
-};
-
-
+/* ---------- 장소와 퍼즐 ---------- */
+let busy=false;
 function visit(key){
-  if(state[key]){say('하리 교수','이미 살펴본 곳이에요.');return}
-  const s=scenes[key];
-  const lines=[...s.talk];
-  let i=0;
-  const go=()=>{if(i<lines.length){const l=lines[i++];say(l.w,l.t,go)}else{showPuzzle(s.puzzle)}};
+  if(busy)return;
+  if(done[key]){say('하리 교수','이미 살펴본 곳이에요.');return}
+  busy=true;const s=scenes[key];const lines=[...s.talk];let i=0;
+  const go=()=>{if(i<lines.length){const l=lines[i++];say(l.w,l.t,go,l.e||'think')}else{hideDlg();showPuzzle(key,s.q)}};
   go();
 }
-
-function showPuzzle(p){
-  $('pTitle').textContent=p.title;$('pQ').textContent=p.q;$('ans').value='';$('feedback').textContent='';
-  $('puzzle').style.display='grid';setTimeout(()=>$('ans').focus(),50);
+const HINTS={"clock": "눈사람 한 명에 눈이 몇 개인지 생각하고, 눈사람 수만큼 곱해 보세요.", "bakery": "별, 종, 나무가 세 개씩 반복되고 있어요.", "fountain": "북쪽에서 동쪽으로 갔다가 남쪽으로 내려왔어요. 되돌아가는 방향을 생각해 보세요.", "house": "무게가 가장 작은 숫자를 찾아보세요."};
+function showPuzzle(key,q){
+  $('hintBox').textContent='';$('hintBtn').onclick=()=>{$('hintBox').textContent='힌트: '+HINTS[key]};
+  $('pTitle').textContent=q.title;$('pQ').textContent=q.text;$('ans').value='';$('feedback').textContent='';$('feedback').className='';
+  $('puzzle').style.display='grid';setTimeout(()=>$('ans').focus(),60);
   $('check').onclick=()=>{
     const v=$('ans').value.trim().replace(/\s/g,'');
-    if(p.ans.some(a=>a.replace(/\s/g,'')===v)){
+    if(q.ans.some(a=>a.replace(/\s/g,'')===v)){
       $('feedback').className='ok';$('feedback').textContent='맞았어요!';
-      state[p.done]=true;
-      setTimeout(()=>{$('puzzle').style.display='none';say('하리 교수',p.reward,()=>{checkEnd()})},600);
-    }else{
-      $('feedback').className='ng';$('feedback').textContent='아직 아니에요. 다시 생각해 봐요.';
-    }
+      done[key]=true;document.getElementById('h-'+({clock:'tower',bakery:'bakery',fountain:'fountain',house:'house'})[key]).classList.add('done');
+      setTimeout(()=>{$('puzzle').style.display='none';busy=false;say('하리 교수',q.reward,checkEnd)},500);
+    }else{$('feedback').className='ng';$('feedback').textContent='아직 아니에요. 다시 생각해 봐요.'}
   };
   $('ans').onkeydown=e=>{if(e.key==='Enter')$('check').click()};
 }
-
 function checkEnd(){
-  if(state.clock&&state.bakery&&state.fountain&&state.house){
-    setTimeout(()=>$('end').style.display='grid',900);
-  }else{
-    const left=['clock','bakery','fountain','house'].filter(k=>!state[k]).length;
-    say('하리 교수',`아직 살펴볼 곳이 ${left}군데 남았어요.`);
-  }
+  if(Object.values(done).every(Boolean)){setTimeout(()=>{hideDlg();$('end').style.display='grid'},700);return}
+  const left=Object.values(done).filter(v=>!v).length;
+  say('하리 교수',`아직 살펴볼 곳이 ${left}군데 남았어요.`);
 }
 
-// 눌러서 장면 열기 (대화 중에는 누르면 대화를 넘긴다)
-['tower','bakery','fountain','house'].forEach(k=>{
-  $('h-'+k).addEventListener('click',()=>{
+document.querySelectorAll('.hot').forEach(h=>{
+  h.classList.add('todo');
+  h.addEventListener('click',()=>{
     if(typing||pending){advance();return}
     if($('puzzle').style.display==='grid')return;
-    visit(k);
+    visit(h.dataset.k);
   });
 });
-$('box').addEventListener('click',()=>{ if(typing||pending) advance(); });
+$('dlg').addEventListener('click',()=>{if(typing||pending)advance()});
+document.querySelectorAll('.hot').forEach(h=>{const k=h.dataset.k;if(done[k]){}});
 
-$('start').onclick=()=>{$('title').style.display='none';playStory()};
-$('again').onclick=()=>{location.reload()};
-// 키보드로도 넘기기
-addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&$('puzzle').style.display!=='grid'&&$('title').style.display==='none'){advance()}});
+$('start').onclick=()=>{$('title').style.display='none';$('dlg').classList.remove('hide');playStory()};
+$('again').onclick=()=>location.reload();
+addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&$('title').style.display==='none'&&$('puzzle').style.display!=='grid'&&$('end').style.display!=='grid')advance()});
 </script>
 </body>
 </html>
