@@ -308,7 +308,7 @@ catch(e){$('loadmsg').textContent='이 브라우저에서는 3D(WebGL)를 쓸 �
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
 renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
-const scene=new T.Scene();scene.fog=new T.Fog(0x3d3470,60,200);
+const scene=new T.Scene();scene.fog=new T.Fog(0x4a4f63,45,180);
 const cam=new T.PerspectiveCamera(50,1,.1,400);
 scene.add(new T.HemisphereLight(0xc5ccff,0x6a5a96,.7));
 const moon=new T.DirectionalLight(0xc3ccff,.55);moon.position.set(-24,38,20);moon.castShadow=true;
@@ -317,7 +317,7 @@ const warm=new T.PointLight(0xffb066,1.1,36,1.5);warm.position.set(0,8,9);scene.
 const warm2=new T.PointLight(0xffa860,.9,30,1.5);warm2.position.set(0,7,-10);scene.add(warm2);
 
 const VMAP={0xf4ecdc:'plaster',0x3a3650:'roof',0x9c9aa8:'stone',0x6e4638:'bark',0x5a382c:'bark'};
-const mats={},mat=(c,o={})=>{const vt=VMAP[c]&&!o.map;const k=c+JSON.stringify(o)+(vt?'t':'');return mats[k]??=new T.MeshStandardMaterial({color:vt?0xffffff:c,roughness:.85,...o,...(vt?{map:ptex(VMAP[c],c)}:{})})};
+const mats={},mat=(c,o={})=>{const vt=VMAP[c]&&!o.map;const k=c+JSON.stringify(o)+(vt?'t':'');return mats[k]??=new T.MeshStandardMaterial({color:vt?0xffffff:c,roughness:.85,flatShading:true,...o,...(vt?{map:ptex(VMAP[c],c)}:{})})};
 const tex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t};
 const glowT=tex(128,128,(g)=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'#fff');r.addColorStop(.12,'rgba(255,255,255,.75)');r.addColorStop(.4,'rgba(255,255,255,.2)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128)});
 const add=(geo,m,x=0,y=0,z=0,par=scene,sh=true)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=sh;o.receiveShadow=sh;par.add(o);return o};
