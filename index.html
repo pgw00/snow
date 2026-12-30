@@ -1236,25 +1236,35 @@ function sledInit(){
   if(SGm.r)return SGm;
   const cv=document.createElement('canvas');cv.style.cssText='width:100%;height:100%;display:block';$('sledView').appendChild(cv);
   const r=new T.WebGLRenderer({canvas:cv,antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,1.5));
-  const sc=new T.Scene();sc.background=new T.Color(0x0b1030);sc.fog=new T.Fog(0x0b1030,60,230);
+  const sc=new T.Scene();sc.background=new T.Color(0x161d4a);sc.fog=new T.Fog(0x1e2658,55,210);
   Object.assign(SGm,{cv,r,sc,cam:new T.PerspectiveCamera(65,1,.1,400)});
   sc.add(new T.HemisphereLight(0x8fa3d8,0x2a3050,.9));
   const moon=new T.DirectionalLight(0xb9c8ff,.9);moon.position.set(-30,60,20);sc.add(moon);
-  const snowM=new T.MeshStandardMaterial({color:0xdfe8ff,roughness:.95,flatShading:true}),railM=new T.MeshStandardMaterial({color:0x8a5a34,roughness:.7});
+  const snowM=new T.MeshStandardMaterial({color:0x6b7bb4,roughness:.95,flatShading:true}),railM=new T.MeshStandardMaterial({color:0x8a5a34,roughness:.7});
   sc.add(sledRibbon(-SL.hw,SL.hw,0,snowM));
   sc.add(sledRibbon(-90,-SL.hw-.3,-.05,snowM));sc.add(sledRibbon(SL.hw+.3,90,-.05,snowM));
   sc.add(sledRibbon(-SL.hw-.1,-SL.hw+.25,.3,railM));sc.add(sledRibbon(SL.hw-.25,SL.hw+.1,.3,railM));
   const lampM=new T.MeshStandardMaterial({color:0xffd98a,emissive:0xffb050,emissiveIntensity:1.5}),pineM=new T.MeshStandardMaterial({color:0x2f5a4a,roughness:.8});
+  const gc=document.createElement('canvas');gc.width=gc.height=64;{const gx=gc.getContext('2d'),gg=gx.createRadialGradient(32,32,0,32,32,32);gg.addColorStop(0,'rgba(255,220,150,1)');gg.addColorStop(.35,'rgba(255,170,80,.45)');gg.addColorStop(1,'rgba(255,150,60,0)');gx.fillStyle=gg;gx.fillRect(0,0,64,64)}
+  const glowT=new T.CanvasTexture(gc);
   for(let s=20;s<SL.len;s+=40){const cx=trackX(s),y=trackY(s),z=-s;for(const sd of[-1,1]){
     const p=new T.Mesh(new T.CylinderGeometry(.12,.15,3.2,12),railM);p.position.set(cx+sd*(SL.hw+1.6),y+1.6,z);sc.add(p);
-    const l=new T.Mesh(new T.SphereGeometry(.35,12,10),lampM);l.position.set(cx+sd*(SL.hw+1.6),y+3.3,z);sc.add(l)}}
-  for(let s=5;s<SL.len;s+=9){const cx=trackX(s),y=trackY(s),z=-s,sd=Math.random()<.5?-1:1,d=SL.hw+4+Math.random()*9;
-    const t=new T.Mesh(new T.ConeGeometry(1.5+Math.random()*.8,5,10),pineM);t.position.set(cx+sd*d,y+2.5,z);sc.add(t)}
+    const l=new T.Mesh(new T.SphereGeometry(.35,12,10),lampM);l.position.set(cx+sd*(SL.hw+1.6),y+3.3,z);sc.add(l);const gs=new T.Sprite(new T.SpriteMaterial({map:glowT,color:0xffc070,blending:T.AdditiveBlending,depthWrite:false,transparent:true}));gs.scale.set(6,6,1);gs.position.copy(l.position);sc.add(gs)}}
+  const capM=new T.MeshStandardMaterial({color:0xeef3ff,roughness:.8,flatShading:true});
+  for(let s=5;s<SL.len;s+=9){const cx=trackX(s),y=trackY(s),z=-s,sd=Math.random()<.5?-1:1,d=SL.hw+4+Math.random()*9,rr=1.5+Math.random()*.8;
+    const tg=new T.Group();const c1=new T.Mesh(new T.ConeGeometry(rr,5,10),pineM);c1.position.y=2.5;const c2=new T.Mesh(new T.ConeGeometry(rr*.6,2.2,10),capM);c2.position.y=4.3;tg.add(c1,c2);tg.position.set(cx+sd*d,y,z);sc.add(tg)}
+  // 방향 표지판 (">" 표시)
+  const cc=document.createElement('canvas');cc.width=256;cc.height=128;{const x=cc.getContext('2d');x.fillStyle='#1b1f3a';x.fillRect(0,0,256,128);x.fillStyle='#ffd23a';x.font='bold 96px sans-serif';x.textAlign='center';x.fillText('>>',128,100)}
+  const chevT=new T.CanvasTexture(cc);
+  for(let s=90;s<SL.len;s+=120){const cx=trackX(s),y=trackY(s),z=-s,sd=Math.random()<.5?-1:1;const pl=new T.Mesh(new T.PlaneGeometry(3,1.5),new T.MeshStandardMaterial({map:chevT,emissive:0x332200,emissiveIntensity:.4}));pl.position.set(cx+sd*(SL.hw+3),y+1.6,z);pl.rotation.y=sd>0?-.3:.3;sc.add(pl)}
   SGm.player=new T.Group();sc.add(SGm.player);
   const pm=(geo,c,y)=>{const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:c,roughness:.6}));m.position.y=y;SGm.player.add(m)};
   pm(new T.BoxGeometry(1.5,.18,2.4),0xd93558,.3);pm(new T.BoxGeometry(.8,.9,.6),0x3b4a6b,.95);
   pm(new T.SphereGeometry(.28,16,12),0xf1d3b3,1.6);pm(new T.ConeGeometry(.3,.6,12),0xd93558,1.97);
   SGm.obsGroup=new T.Group();sc.add(SGm.obsGroup);
+  const NP=600,pp=new Float32Array(NP*3);for(let i=0;i<NP;i++)pp.set([rnd(-20,20),rnd(0,25),rnd(-30,10)],i*3);
+  SGm.snowG=new T.BufferGeometry();SGm.snowG.setAttribute('position',new T.BufferAttribute(pp,3));SGm.snowP=pp;
+  sc.add(new T.Points(SGm.snowG,new T.PointsMaterial({color:0xffffff,size:.18,transparent:true,opacity:.85,depthWrite:false})));
   return SGm;
 }
 function sledStart(){
@@ -1303,6 +1313,9 @@ function sledLoop(now){
   const sh=G.shake>0?(Math.random()-.5)*.3*G.shake:0;
   R.cam.position.set(trackX(s-4)+G.px*.5+sh,wy+4.2,wz+9);
   R.cam.lookAt(wx,wy+1,wz-10);
+  { const P=R.snowP,cx=R.cam.position.x,cy=R.cam.position.y,cz=R.cam.position.z;
+    for(let i=0;i<P.length;i+=3){P[i+1]-=dt*7;if(P[i+1]<cy-10){P[i]=cx+rnd(-20,20);P[i+1]=cy+rnd(8,22);P[i+2]=cz+rnd(-30,10)}}
+    R.snowG.attributes.position.needsUpdate=true }
   const w=$('sledView').clientWidth,h=$('sledView').clientHeight;
   if(w&&h&&(w!==R.w||h!==R.h)){R.w=w;R.h=h;R.r.setSize(w,h,false);R.cam.aspect=w/h;R.cam.updateProjectionMatrix()}
   $('sDist').textContent=Math.floor(s)+' / '+SL.len+' m';$('sSpd').textContent=Math.round(G.v*3.6)+' km/h';
