@@ -96,6 +96,29 @@ body.calm #top,body.calm #bar,body.calm #tags,body.calm #stick,body.calm #near{v
 </style>
 <div id="stick" hidden aria-hidden="true"><i></i></div>
 <div id="inside" hidden><div id="insideSvg"></div><div id="insideTitle"></div><button id="leave">나가기</button></div>
+<style>
+#sled{position:fixed;inset:0;z-index:35;background:#0b1030;touch-action:none}
+#sled[hidden],#sResult[hidden]{display:none}
+#sledView{position:absolute;inset:0}
+#sHud{position:absolute;top:calc(12px + var(--st));left:12px;right:70px;display:flex;gap:10px;flex-wrap:wrap;color:#fff;font-weight:700;font-size:15px;text-shadow:0 2px 0 #0008;pointer-events:none}
+#sHud b{color:#ffd98a}
+#sHint{position:absolute;top:calc(64px + var(--st));left:50%;transform:translateX(-50%);color:#fff;font-size:13px;opacity:.8;white-space:nowrap;pointer-events:none}
+#sBrake{position:absolute;left:50%;bottom:calc(24px + var(--sb));transform:translateX(-50%);min-width:150px;min-height:58px;border-radius:99px;background:var(--berry);color:#fff;font-weight:700;font-size:18px;border:2px solid #2c2450}
+#sExit{position:absolute;right:12px;top:calc(10px + var(--st));min-width:44px;min-height:44px;border-radius:99px;background:#fff;color:var(--ink);font-weight:700;font-size:22px}
+#sResult{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100% - 32px));background:var(--snow);color:var(--ink);border-radius:24px;padding:22px;text-align:center;box-shadow:0 6px 0 #1b1c4555}
+#sResult h2{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;font-size:30px;margin:0 0 8px}
+#sResult p{margin:0 0 14px;line-height:1.6}
+#sResult button{margin:4px;min-height:48px;padding:0 18px;border-radius:15px;background:#ece6f8;font-weight:700}
+#sResult #sRetry{background:var(--berry);color:#fff}
+</style>
+<div id="sled" hidden>
+  <div id="sledView"></div>
+  <div id="sHud"><span>거리 <b id="sDist">0 m</b></span><span>속도 <b id="sSpd">0 km/h</b></span><span>선물 <b id="sCoin">0</b></span><span>시간 <b id="sTime">0.0초</b></span></div>
+  <div id="sHint">화면 왼쪽·오른쪽을 누르거나 ← → 키로 방향을 바꿔요</div>
+  <button id="sExit" aria-label="나가기">×</button>
+  <button id="sBrake">제동</button>
+  <div id="sResult" hidden><h2>도착!</h2><p id="sRes"></p><button id="sRetry">다시 타기</button><button id="sQuit">나가기</button></div>
+</div>
 <button id="near" hidden></button>
 <section class="sheet" id="play" hidden aria-label="놀기"><div id="acts"></div></section>
 <section class="sheet" id="veh" hidden aria-label="탈것"><div id="vehTop"><b id="vInfo"></b><span><button id="vOff" hidden>내리기</button></span></div><div id="vBox" role="button" tabindex="0" aria-label="크리스마스 상자, 누르고 있으면 열려요"><span>🎁</span><i id="vBar"><b></b></i></div><p id="vRes"></p><div id="vehG"></div><p class="hint">뽑기권은 선물상자 6개를 모으면 1장 생겨요. 선물상자는 모은 뒤 1시간 30분마다 다시 나와요.<br>확률: 굉장해 엄청나 1% (1개) · 레전더리 8% (5개) · 스페셜 25% (20개) · 일반 66% (15개)</p></section>
@@ -714,7 +737,7 @@ let near=null;const five=()=>{if(!near)return;const o=near;me.r=Math.atan2(o.x-m
 /* ---------- 집 안으로 들어가기 ---------- */
 const HOUSES=[[-22,-30],[-30,-40],[24,-34],[38,-14],[-44,8]];
 const HOUSE_NAMES=['빵 굽는 집','털모자 집','별빛 집','편지 집','시계 집'];
-let inside=false,hNear=-1,roomIdx=-1;
+let inside=false,hNear=-1,roomIdx=-1,sNear=false;
 const ROOM={};
 function roomInit(){
   if(ROOM.r)return ROOM;
@@ -914,7 +937,7 @@ function leaveHouse(){
   me.x=h[0]+0;me.z=h[1]+4.5;me.vx=me.vz=0;
 }
 $('leave').onclick=leaveHouse;
-$('near').onclick=()=>{ if(!near&&hNear>=0)enterHouse(hNear); else five() };
+$('near').onclick=()=>{ if(!near&&hNear>=0)enterHouse(hNear); else if(!near&&sNear)sledStart(); else five() };
 
 /* ---------- 메뉴 ---------- */
 $('bar').innerHTML=[['walk','이동하기','walk'],['play','놀기','play'],['ball','눈덩이','ball'],['chat','메시지','chat'],['cam','사진 찍기','cam']].map(([k,n,i])=>`<button data-k="${k}">${svg(i)}<span>${n}</span></button>`).join('');
@@ -1146,7 +1169,7 @@ function steps(a,moving,dt){a.root.position.set(a.x,0,a.z);a.root.rotation.y=a.r
 const i=a.act==='jump'&&a.at<.6?-1:pads.findIndex(p=>Math.hypot(p.x-a.x,p.z-a.z)<1);if(i!==a.pad){a.pad=i;if(i>=0){pads[i].hot=1;tone(HZ[i],.2,1.6);burst(pads[i].x,.4,pads[i].z,4,pads[i].c)}}}
 function frame(dt,t){
   // 내 이동
-  let ix=0,iz=0;if(inGame&&!doorOpen&&!calm&&!inside){if(!typing()){ix=(keys.has('KeyD')||keys.has('ArrowRight'))-(keys.has('KeyA')||keys.has('ArrowLeft'));iz=(keys.has('KeyS')||keys.has('ArrowDown'))-(keys.has('KeyW')||keys.has('ArrowUp'))}ix+=stick.x;iz+=stick.y}
+  let ix=0,iz=0;if(inGame&&!doorOpen&&!calm&&!inside&&!sledOn){if(!typing()){ix=(keys.has('KeyD')||keys.has('ArrowRight'))-(keys.has('KeyA')||keys.has('ArrowLeft'));iz=(keys.has('KeyS')||keys.has('ArrowDown'))-(keys.has('KeyW')||keys.has('ArrowUp'))}ix+=stick.x;iz+=stick.y}
   let l=Math.hypot(ix,iz),wx=0,wz=0;if(l>.12){target=null;const s=Math.min(1,l)/l;wx=(ix*Math.cos(yaw)+iz*Math.sin(yaw))*s;wz=(iz*Math.cos(yaw)-ix*Math.sin(yaw))*s;}
   else if(target){const dx=target.x-me.x,dz=target.z-me.z,d=Math.hypot(dx,dz);target.t+=dt;if(d<.25||target.t>9)target=null;else{wx=dx/d;wz=dz/d}}
   const ice=Math.hypot(me.x-POND.x,me.z-POND.z)<POND.r,sp=(ice?8:5.4)*(dash?1.9:1)*(me.vid?1.25:1),f=1-Math.exp(-dt*(ice?1.1:12));me.vx+=(wx*sp-me.vx)*f;me.vz+=(wz*sp-me.vz)*f;
@@ -1160,7 +1183,7 @@ function frame(dt,t){
   // 남의 이동
   near=null;let nd=2.6,dancers=me.act==='dance'&&Math.hypot(me.x,me.z)<17?1:0;
   for(const o of others.values()){const k=1-Math.exp(-dt*7),d=Math.hypot(o.tx-o.x,o.tz-o.z);if(d>9){o.x=o.tx;o.z=o.tz}else{o.x+=(o.tx-o.x)*k;o.z+=(o.tz-o.z)*k}let r=o.tr-o.r;r=Math.atan2(Math.sin(r),Math.cos(r));o.r+=r*k;const mv=o.tm||d>.12;if(mv&&o.act&&o.act!=='jump'&&o.at>.4)o.act=null;steps(o,mv,dt);pose(o,dt,t,mv);if(o.act==='dance'&&Math.hypot(o.x,o.z)<17)dancers++;const q=Math.hypot(o.x-me.x,o.z-me.z);if(q<nd){nd=q;near=o}}
-  const nb=$('near');hNear=inGame&&!doorOpen&&!panel&&!inside?HOUSES.findIndex(([x,z])=>Math.hypot(x-me.x,z-me.z)<5.5):-1;const show=(!!near||hNear>=0)&&inGame&&!doorOpen&&!panel&&!inside;if(nb.hidden===show)nb.hidden=!show;const label=near?near.name+'님과 하이파이브':'집 들어가기';if(show&&nb.dataset.n!==label){nb.dataset.n=label;nb.textContent=label}
+  const nb=$('near');hNear=inGame&&!doorOpen&&!panel&&!inside?HOUSES.findIndex(([x,z])=>Math.hypot(x-me.x,z-me.z)<5.5):-1;sNear=!near&&hNear<0&&inGame&&!doorOpen&&!panel&&!inside&&Math.hypot(me.x-SLED.x,me.z-SLED.z)<6;const show=(!!near||hNear>=0||sNear)&&inGame&&!doorOpen&&!panel&&!inside;if(nb.hidden===show)nb.hidden=!show;const label=near?near.name+'님과 하이파이브':hNear>=0?'집 들어가기':'썰매 타기 (입장)';if(show&&nb.dataset.n!==label){nb.dataset.n=label;nb.textContent=label}
   // 전송: 초당 최대 12번, 바뀌었을 때만
   if(inGame&&t-lastSend>.083){const s=pub(),k=s.p.slice(0,4).join();if(k!==lastKey){lastKey=k;lastSend=t;net.set({p:s.p})}}
   // 눈덩이
@@ -1196,6 +1219,113 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>({inGame,prof,acct,room:roomSel
 const resume=async d=>{if(!d?.inGame)return;touched=true;prof={n:cleanName(d.prof?.n),l:cleanLook(d.prof?.l)};me.x=d.x||0;me.z=d.z||18;yaw=d.yaw||0;await Promise.race([acctReady,new Promise(r=>setTimeout(r,1500))]);enter(/^[a-z0-9]{0,12}$/.test(d.room)?d.room:'')};
 if(hot?.ready)hot.ready(resume);else if(hot?.data)resume(hot.data);
 let last=performance.now();renderer.setAnimationLoop(()=>{const n=performance.now(),dt=Math.min(.05,(n-last)/1000);last=n;frame(dt,n/1000)});
+
+/* ---------- 썰매장 미니게임: 입장하면 눈 언덕을 내려가며 선물을 모으고 도착 시간을 겨룬다 ---------- */
+const SLED={x:-34,z:28},SL={len:700,hw:5.2};
+let sledOn=false,SGame=null;
+const SGm={},SG_KEYS={L:false,R:false,B:false,tL:false,tR:false,tB:false};
+const trackX=s=>Math.sin(s*.018)*11+Math.sin(s*.061)*3.5,trackY=s=>Math.max(0,60-s*.085);
+function sledRibbon(a,b,yo,m){
+  const N=Math.floor(SL.len/2)+1,pos=new Float32Array(N*6),idx=[];
+  for(let i=0;i<N;i++){const s=i*2,cx=trackX(s),y=trackY(s)+yo,z=-s;pos.set([cx+a,y,z,cx+b,y,z],i*6)}
+  for(let i=0;i<N-1;i++){const p=i*2,q=p+2;idx.push(p,p+1,q,p+1,q+1,q)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+  return new T.Mesh(g,m);
+}
+function sledInit(){
+  if(SGm.r)return SGm;
+  const cv=document.createElement('canvas');cv.style.cssText='width:100%;height:100%;display:block';$('sledView').appendChild(cv);
+  const r=new T.WebGLRenderer({canvas:cv,antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,1.5));
+  const sc=new T.Scene();sc.background=new T.Color(0x0b1030);sc.fog=new T.Fog(0x0b1030,60,230);
+  Object.assign(SGm,{cv,r,sc,cam:new T.PerspectiveCamera(65,1,.1,400)});
+  sc.add(new T.HemisphereLight(0x8fa3d8,0x2a3050,.9));
+  const moon=new T.DirectionalLight(0xb9c8ff,.9);moon.position.set(-30,60,20);sc.add(moon);
+  const snowM=new T.MeshStandardMaterial({color:0xdfe8ff,roughness:.95,flatShading:true}),railM=new T.MeshStandardMaterial({color:0x8a5a34,roughness:.7});
+  sc.add(sledRibbon(-SL.hw,SL.hw,0,snowM));
+  sc.add(sledRibbon(-90,-SL.hw-.3,-.05,snowM));sc.add(sledRibbon(SL.hw+.3,90,-.05,snowM));
+  sc.add(sledRibbon(-SL.hw-.1,-SL.hw+.25,.3,railM));sc.add(sledRibbon(SL.hw-.25,SL.hw+.1,.3,railM));
+  const lampM=new T.MeshStandardMaterial({color:0xffd98a,emissive:0xffb050,emissiveIntensity:1.5}),pineM=new T.MeshStandardMaterial({color:0x2f5a4a,roughness:.8});
+  for(let s=20;s<SL.len;s+=40){const cx=trackX(s),y=trackY(s),z=-s;for(const sd of[-1,1]){
+    const p=new T.Mesh(new T.CylinderGeometry(.12,.15,3.2,12),railM);p.position.set(cx+sd*(SL.hw+1.6),y+1.6,z);sc.add(p);
+    const l=new T.Mesh(new T.SphereGeometry(.35,12,10),lampM);l.position.set(cx+sd*(SL.hw+1.6),y+3.3,z);sc.add(l)}}
+  for(let s=5;s<SL.len;s+=9){const cx=trackX(s),y=trackY(s),z=-s,sd=Math.random()<.5?-1:1,d=SL.hw+4+Math.random()*9;
+    const t=new T.Mesh(new T.ConeGeometry(1.5+Math.random()*.8,5,10),pineM);t.position.set(cx+sd*d,y+2.5,z);sc.add(t)}
+  SGm.player=new T.Group();sc.add(SGm.player);
+  const pm=(geo,c,y)=>{const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:c,roughness:.6}));m.position.y=y;SGm.player.add(m)};
+  pm(new T.BoxGeometry(1.5,.18,2.4),0xd93558,.3);pm(new T.BoxGeometry(.8,.9,.6),0x3b4a6b,.95);
+  pm(new T.SphereGeometry(.28,16,12),0xf1d3b3,1.6);pm(new T.ConeGeometry(.3,.6,12),0xd93558,1.97);
+  SGm.obsGroup=new T.Group();sc.add(SGm.obsGroup);
+  return SGm;
+}
+function sledStart(){
+  const R=sledInit();
+  sledOn=true;
+  SGame={s:0,px:0,v:0,t:0,coins:0,crash:0,shake:0,done:false,obs:[],cns:[],lt:0};
+  while(R.obsGroup.children.length)R.obsGroup.remove(R.obsGroup.children[0]);
+  for(let s=30;s<SL.len-20;s+=rnd(7,12)){
+    const x=rnd(-4,4);
+    if(Math.random()<.45){const o={s,x,hit:false};const m=new T.Mesh(new T.SphereGeometry(.9,12,10),new T.MeshStandardMaterial({color:0xffffff,roughness:.9}));
+      m.scale.y=.6;m.position.set(trackX(s)+x,trackY(s)+.2,-s);R.obsGroup.add(m);o.mesh=m;SGame.obs.push(o)}
+    else{const c={s,x,got:false};const m=new T.Mesh(new T.TorusGeometry(.4,.12,8,20),new T.MeshStandardMaterial({color:0xffc95c,emissive:0xffa030,emissiveIntensity:.8}));
+      m.position.set(trackX(s)+x,trackY(s)+1,-s);R.obsGroup.add(m);c.mesh=m;SGame.cns.push(c)}
+  }
+  $('sResult').hidden=true;$('sled').hidden=false;
+  requestAnimationFrame(sledLoop);
+}
+function sledShowResult(){
+  const G=SGame,best=store.get('snow.sled.best');
+  let msg=`${G.t.toFixed(1)}초 · 선물 ${G.coins}개 · 충돌 ${G.crash}번`;
+  if(best===null||G.t<best){store.set('snow.sled.best',G.t);msg+='\n새 기록이에요!'}else msg+=`\n최고 기록 ${best.toFixed(1)}초`;
+  $('sRes').textContent=msg;$('sResult').hidden=false;
+}
+function leaveSled(){
+  sledOn=false;$('sled').hidden=true;$('sResult').hidden=true;
+  for(const k in SG_KEYS)SG_KEYS[k]=false;
+}
+function sledLoop(now){
+  if(!sledOn)return;
+  requestAnimationFrame(sledLoop);
+  const R=SGm,G=SGame,dt=G.lt?Math.min(.05,(now-G.lt)/1000):0;G.lt=now;
+  if(!G.done){
+    const st=(SG_KEYS.R||SG_KEYS.tR?1:0)-(SG_KEYS.L||SG_KEYS.tL?1:0);
+    G.px=clamp(G.px+st*8*dt,-SL.hw+.8,SL.hw-.8);
+    G.v+=(3.4-.035*G.v)*dt;
+    if(SG_KEYS.B||SG_KEYS.tB)G.v=Math.max(0,G.v-12*dt);
+    G.v=Math.min(G.v,36);
+    G.s+=G.v*dt;G.t+=dt;G.shake=Math.max(0,G.shake-dt);
+    for(const o of G.obs)if(!o.hit&&Math.abs(o.s-G.s)<1.2&&Math.abs(o.x-G.px)<1.6){o.hit=true;G.v*=.5;G.crash++;G.shake=.4}
+    for(const c of G.cns)if(!c.got&&Math.abs(c.s-G.s)<1.8&&Math.abs(c.x-G.px)<1.6){c.got=true;G.coins++;c.mesh.visible=false}
+    if(G.s>=SL.len){G.done=true;G.s=SL.len;sledShowResult()}
+  }
+  const s=Math.min(G.s,SL.len),wx=trackX(s)+G.px,wy=trackY(s),wz=-s;
+  R.player.position.set(wx,wy,wz);
+  R.player.rotation.y=(SG_KEYS.R||SG_KEYS.tR?-.25:0)+(SG_KEYS.L||SG_KEYS.tL?.25:0);
+  const sh=G.shake>0?(Math.random()-.5)*.3*G.shake:0;
+  R.cam.position.set(trackX(s-4)+G.px*.5+sh,wy+4.2,wz+9);
+  R.cam.lookAt(wx,wy+1,wz-10);
+  const w=$('sledView').clientWidth,h=$('sledView').clientHeight;
+  if(w&&h&&(w!==R.w||h!==R.h)){R.w=w;R.h=h;R.r.setSize(w,h,false);R.cam.aspect=w/h;R.cam.updateProjectionMatrix()}
+  $('sDist').textContent=Math.floor(s)+' / '+SL.len+' m';$('sSpd').textContent=Math.round(G.v*3.6)+' km/h';
+  $('sCoin').textContent=G.coins;$('sTime').textContent=G.t.toFixed(1)+'초';
+  R.r.render(R.sc,R.cam);
+}
+// 입력: 키보드, 화면 좌우 터치, 제동 버튼
+const SG_MAP={ArrowLeft:'L',KeyA:'L',ArrowRight:'R',KeyD:'R',Space:'B',ArrowDown:'B',KeyS:'B'};
+addEventListener('keydown',e=>{if(!sledOn)return;if(e.code==='Escape'){leaveSled();return}const k=SG_MAP[e.code];if(k){SG_KEYS[k]=true;e.preventDefault()}});
+addEventListener('keyup',e=>{const k=SG_MAP[e.code];if(k)SG_KEYS[k]=false});
+$('sled').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(e.clientX<innerWidth/2)SG_KEYS.tL=true;else SG_KEYS.tR=true});
+const sgUp=()=>{SG_KEYS.tL=SG_KEYS.tR=false};$('sled').addEventListener('pointerup',sgUp);$('sled').addEventListener('pointercancel',sgUp);
+$('sBrake').addEventListener('pointerdown',()=>{SG_KEYS.tB=true});
+const sgBUp=()=>{SG_KEYS.tB=false};$('sBrake').addEventListener('pointerup',sgBUp);$('sBrake').addEventListener('pointercancel',sgBUp);
+$('sExit').onclick=leaveSled;$('sQuit').onclick=leaveSled;$('sRetry').onclick=sledStart;
+// 마을의 썰매장 표지판과 썰매
+{const sy=ground(SLED.x,SLED.z),bc=document.createElement('canvas');bc.width=256;bc.height=128;
+  const bx=bc.getContext('2d');bx.fillStyle='#d93558';bx.fillRect(0,0,256,128);bx.fillStyle='#fff7e4';bx.font='bold 56px sans-serif';bx.textAlign='center';bx.fillText('썰매장',128,84);
+  const bt=new T.CanvasTexture(bc);
+  add(new T.BoxGeometry(.25,2.4,.25),mat(0x6d4122),SLED.x,sy+1.2,SLED.z);
+  add(new T.BoxGeometry(3,1,.14),new T.MeshStandardMaterial({map:bt,roughness:.7}),SLED.x,sy+2.4,SLED.z);
+  add(new T.BoxGeometry(1.5,.18,2.4),mat(0xd93558),SLED.x+2.6,sy+.3,SLED.z);
+}
 }
 </script>
 </body>
