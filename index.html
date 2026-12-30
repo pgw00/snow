@@ -469,12 +469,12 @@ for(let i=0;i<7;i++)add(i%2?new T.SphereGeometry(.19,32,24):new T.CylinderGeomet
 // 숨은 선물
 const gifts=[[-24,-2],[-7,26],[22,20],[26,-9],[-20,-21],[7,-27]].map(([x,z],i)=>{const g=new T.Group();g.position.set(x,.5,z);scene.add(g);add(new T.BoxGeometry(.8,.8,.8),mat([0xff6f8f,0x7cc7ff,0xffc95c][i%3],{emissive:0x442233}),0,0,0,g);add(new T.BoxGeometry(.83,.83,.18),mat(0xffffff),0,0,0,g);add(new T.BoxGeometry(.18,.83,.83),mat(0xffffff),0,0,0,g);add(new T.TorusKnotGeometry(.17,.05,30,6),mat(0xffffff),0,.5,0,g);glow(0xffd79a,3,0,.2,0,.5,g);return{g,x,z,got:false}});
 // 눈
-const RN=calmMotion?0:900,rainP=new Float32Array(RN*6),rainG=new T.BufferGeometry();
+const RN=0,rainP=new Float32Array(RN*6),rainG=new T.BufferGeometry();
 for(let i=0;i<RN;i++){const x=rnd(-22,22),y=rnd(0,20),z=rnd(-22,22);rainP.set([x,y,z,x,y+.8,z],i*6)}
 rainG.setAttribute('position',new T.BufferAttribute(rainP,3));
 const rain=new T.LineSegments(rainG,new T.LineBasicMaterial({color:0xb8c6ff,transparent:true,opacity:.32,depthWrite:false}));rain.frustumCulled=false;scene.add(rain);
 const rainTick=dt=>{rain.position.set(look.x,0,look.z);for(let i=0;i<RN;i++){const j=i*6;rainP[j+1]-=dt*22;if(rainP[j+1]<0){const x=rnd(-22,22),z=rnd(-22,22);rainP[j]=x;rainP[j+3]=x;rainP[j+2]=z;rainP[j+5]=z;rainP[j+1]=20}rainP[j+4]=rainP[j+1]+.8}rainG.attributes.position.needsUpdate=true};
-const SN=0,snowP=new Float32Array(SN*3);for(let i=0;i<SN;i++)snowP.set([rnd(-22,22),rnd(0,20),rnd(-22,22)],i*3);
+const SN=calmMotion?0:1100,snowP=new Float32Array(SN*3);for(let i=0;i<SN;i++)snowP.set([rnd(-22,22),rnd(0,20),rnd(-22,22)],i*3);
 const snowG=new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(snowP,3)),snow=new T.Points(snowG,new T.PointsMaterial({map:glowT,size:.3,transparent:true,depthWrite:false,color:0xffffff,opacity:.95}));snow.frustumCulled=false;scene.add(snow);
 // 발자국
 const FP=360,prints=new T.InstancedMesh(new T.CircleGeometry(.17,10),new T.MeshBasicMaterial({color:0x8f94cf,transparent:true,opacity:.38,depthWrite:false}),FP);prints.frustumCulled=false;let fpi=0;const O=new T.Object3D();O.scale.setScalar(0);O.updateMatrix();for(let i=0;i<FP;i++)prints.setMatrixAt(i,O.matrix);scene.add(prints);
